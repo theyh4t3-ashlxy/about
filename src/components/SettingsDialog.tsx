@@ -1,13 +1,21 @@
 import React from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
+  Badge,
   Button,
+  Chip,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  Divider,
   Icon,
+  SegmentedControl,
+  Toggle,
 } from "@rbx/foundation-ui";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, ThemeMode } from "../context/ThemeContext";
 import { themePresets } from "../data/themes";
+import type { SwitchSound } from "../utils/audio";
 
 export function SettingsDialog() {
   const {
@@ -50,10 +58,9 @@ export function SettingsDialog() {
       open={isSettingsOpen}
       onOpenChange={setIsSettingsOpen}
     >
-      <DialogContent className="max-width-[620px] clip shadow-transient-high">
-        {/* CONTENT WRAPPER */}
-        <div className="padding-x-xlarge padding-top-xlarge padding-bottom-xlarge text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
-          <div className="flex flex-col gap-xxsmall">
+      <DialogContent className="max-width-[620px] bg-surface-100 clip shadow-transient-high">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-medium font-builder lowercase max-height-[78vh] overflow-y-auto">
+          <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <DialogTitle className="text-heading-small margin-none content-emphasis lowercase font-extended">
               settings & preferences
             </DialogTitle>
@@ -62,81 +69,59 @@ export function SettingsDialog() {
             </p>
           </div>
 
-          {/* --- APPEARANCE MODE --- */}
+          {/* Appearance Mode */}
           <div className="flex flex-col gap-small">
             <span className="text-label-medium content-sub lowercase">appearance mode</span>
-            <div className="flex bg-shift-100 padding-xxsmall radius-medium">
-              {[
-                { id: "auto", label: "auto", icon: "icon-regular-three-sliders-horizontal" },
-                { id: "light", label: "light", icon: "icon-regular-sun" },
-                { id: "dark", label: "dark", icon: "icon-regular-moon" },
-              ].map((m) => {
-                const isSelected = mode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMode(m.id as any)}
-                    data-state={isSelected ? "checked" : "unchecked"}
-                    className="foundation-web-button relative clip group/interactable focus-visible:outline-focus flex-1 flex items-center justify-center padding-y-small radius-small text-label-medium bg-none data-[state=checked]:bg-surface-100 data-[state=checked]:content-emphasis data-[state=checked]:shadow-sm data-[state=unchecked]:content-sub stroke-none lowercase cursor-pointer"
-                  >
-                    <div
-                      aria-hidden="true"
-                      data-testid="foundation-web-state-layer"
-                      className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-                    />
-                    <span className="flex items-center gap-small relative z-10">
-                      <Icon name={m.icon as any} size="Small" />
-                      <span>{m.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <SegmentedControl
+              size="Medium"
+              fillStyle="Filled"
+              fillBehaviour="Fill"
+              value={mode}
+              onValueChange={(value) => setMode(value as ThemeMode)}
+              items={[
+                { value: "auto", label: "auto" },
+                { value: "light", label: "light" },
+                { value: "dark", label: "dark" },
+              ]}
+              aria-label="appearance mode"
+            />
           </div>
 
-          {/* --- FOUNDATION PRESETS --- */}
+          {/* Foundation Color Presets */}
           <div className="flex flex-col gap-small">
-            <span className="text-label-medium content-sub lowercase">foundation color presets</span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-small">
+            <div className="flex items-center justify-between">
+              <span className="text-label-medium content-sub lowercase">
+                foundation color presets
+              </span>
+              {!isCustom && (
+                <Badge label={presetId} size="XSmall" variant="Standard" shape="Box" />
+              )}
+            </div>
+            <div className="flex flex-wrap gap-small">
               {themePresets.map((preset) => {
                 const isSelected = !isCustom && presetId === preset.id;
                 return (
-                  <button
+                  <Chip
                     key={preset.id}
-                    type="button"
-                    onClick={() => setPresetId(preset.id)}
-                    data-state={isSelected ? "checked" : "unchecked"}
-                    className="foundation-web-button relative clip group/interactable focus-visible:outline-focus flex items-center padding-small radius-medium bg-shift-100 data-[state=checked]:bg-shift-200 stroke-none text-align-x-left lowercase cursor-pointer"
-                  >
-                    <div
-                      aria-hidden="true"
-                      data-testid="foundation-web-state-layer"
-                      className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-                    />
-
-                    <span
-                      className="size-400 radius-circle shrink-0 relative z-10"
-                      style={{ backgroundColor: preset.accentColor }}
-                    />
-                    <span className="text-label-medium content-emphasis text-truncate-end grow-1 margin-left-small relative z-10">
-                      {preset.name}
-                    </span>
-
-                    <span
-                      className={`content-emphasis shrink-0 relative z-10 ${
-                        isSelected ? "visible" : "invisible"
-                      }`}
-                    >
-                      <Icon name="icon-regular-check" size="Small" />
-                    </span>
-                  </button>
+                    size="Medium"
+                    variant="Standard"
+                    text={preset.name}
+                    isChecked={isSelected}
+                    onCheckedChange={() => setPresetId(preset.id)}
+                    leadingIconNode={
+                      <span
+                        className="size-300 radius-circle shrink-0 stroke-standard stroke-default"
+                        style={{ backgroundColor: preset.accentColor }}
+                      />
+                    }
+                    className="lowercase"
+                  />
                 );
               })}
             </div>
           </div>
 
-          {/* --- CUSTOM CANVAS COLOR --- */}
+          {/* Custom Canvas Color */}
           <div className="bg-shift-100 padding-medium radius-medium flex items-center justify-between gap-medium lowercase">
             <div className="flex items-center gap-medium min-width-0">
               <span
@@ -166,120 +151,77 @@ export function SettingsDialog() {
             <Button
               variant="Standard"
               size="Small"
+              icon="icon-regular-paint-brush"
               onClick={handleOpenColorGenerator}
-              className="shrink-0 flex items-center gap-xsmall lowercase cursor-pointer"
+              className="shrink-0 lowercase"
             >
-              <span>{isCustom ? "edit" : "color wheel"}</span>
-              <Icon name="icon-regular-paint-brush" size="Small" />
+              {isCustom ? "edit" : "color wheel"}
             </Button>
           </div>
 
-          {/* --- TACTILE MECHANICAL SOUNDS --- */}
+          {/* Tactile Mechanical Sounds */}
           <div className="bg-shift-100 padding-medium radius-medium flex flex-col gap-small lowercase">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-small">
-                <Icon
-                  name={
-                    soundEnabled
-                      ? "icon-regular-speaker"
-                      : "icon-regular-speaker-slash"
-                  }
-                  size="Medium"
-                  className="content-emphasis"
-                />
-                <div className="flex flex-col">
-                  <span className="text-label-medium content-emphasis">
-                    mechanical switch audio
-                  </span>
-                  <span className="text-caption-small content-muted">
-                    synthesized web audio key clicks on interaction
-                  </span>
-                </div>
-              </div>
-
-              <Button
-                variant={soundEnabled ? "Emphasis" : "Standard"}
-                size="Small"
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                className="cursor-pointer"
-              >
-                <span>{soundEnabled ? "on" : "off"}</span>
-              </Button>
-            </div>
+            <Toggle
+              size="Medium"
+              placement="End"
+              label="mechanical switch audio"
+              hint="synthesized web audio key clicks on interaction"
+              isChecked={soundEnabled}
+              onCheckedChange={setSoundEnabled}
+              className="width-full justify-between"
+            />
 
             {soundEnabled && (
-              <div className="flex items-center gap-xsmall margin-top-xxsmall pt-1">
-                {(["thock", "clicky", "pop"] as const).map((sound) => {
-                  const isCurrent = switchSound === sound;
-                  return (
-                    <button
-                      key={sound}
-                      type="button"
-                      onClick={() => setSwitchSound(sound)}
-                      data-state={isCurrent ? "checked" : "unchecked"}
-                      className="foundation-web-button relative clip group/interactable focus-visible:outline-focus flex-1 padding-y-xsmall radius-small text-label-small content-default bg-surface-100 data-[state=checked]:bg-system-emphasis data-[state=checked]:content-inverse-emphasis stroke-standard stroke-default cursor-pointer text-center"
-                    >
-                      <div
-                        aria-hidden="true"
-                        data-testid="foundation-web-state-layer"
-                        className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-                      />
-                      <span className="relative z-10">{sound}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <SegmentedControl
+                size="Small"
+                fillStyle="Filled"
+                fillBehaviour="Fill"
+                value={switchSound}
+                onValueChange={(value) => setSwitchSound(value as SwitchSound)}
+                items={[
+                  { value: "thock", label: "thock" },
+                  { value: "clicky", label: "clicky" },
+                  { value: "pop", label: "pop" },
+                ]}
+                aria-label="switch sound profile"
+              />
             )}
           </div>
 
-          {/* --- CRT SCANLINES & SHORTCUTS --- */}
+          {/* CRT Scanlines & Shortcuts */}
           <div className="bg-shift-100 padding-medium radius-medium flex flex-col gap-small lowercase">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-small">
-                <Icon
-                  name="icon-regular-computer-monitor"
-                  size="Medium"
-                  className="content-emphasis"
-                />
-                <div className="flex flex-col">
-                  <span className="text-label-medium content-emphasis">
-                    crt scanline overlay
-                  </span>
-                  <span className="text-caption-small content-muted">
-                    retro terminal phosphor scanlines effect
-                  </span>
-                </div>
-              </div>
+            <Toggle
+              size="Medium"
+              placement="End"
+              label="crt scanline overlay"
+              hint="retro terminal phosphor scanlines effect"
+              isChecked={isScanlinesEnabled}
+              onCheckedChange={setIsScanlinesEnabled}
+              className="width-full justify-between"
+            />
 
-              <Button
-                variant={isScanlinesEnabled ? "Emphasis" : "Standard"}
-                size="Small"
-                onClick={() => setIsScanlinesEnabled(!isScanlinesEnabled)}
-                className="cursor-pointer"
-              >
-                <span>{isScanlinesEnabled ? "active" : "disabled"}</span>
-              </Button>
-            </div>
+            <Divider />
 
-            <div className="stroke-standard stroke-default border-x-0 border-b-0 margin-top-xxsmall padding-top-small flex items-center justify-between">
+            <div className="flex items-center justify-between gap-small">
               <span className="text-caption-small content-muted">
                 hotkeys cheat sheet (press <kbd className="font-mono content-emphasis font-bold">?</kbd>)
               </span>
               <Button
                 variant="Standard"
                 size="Small"
+                icon="icon-regular-keyboard"
                 onClick={handleOpenShortcuts}
-                className="cursor-pointer flex items-center gap-xsmall"
+                className="lowercase"
               >
-                <Icon name="icon-regular-keyboard" size="XSmall" />
-                <span>view shortcuts</span>
+                view shortcuts
               </Button>
             </div>
           </div>
-        </div>
+        </DialogBody>
 
-        {/* --- FOOTER WRAPPER --- */}
-        <div className="padding-x-xlarge padding-bottom-xlarge width-full flex flex-col gap-small lowercase">
+        <Divider />
+
+        <DialogFooter className="padding-x-xlarge padding-y-medium width-full flex flex-col gap-small lowercase bg-surface-100">
           <Button
             variant="Emphasis"
             size="Medium"
@@ -287,7 +229,7 @@ export function SettingsDialog() {
               playSound("pop");
               setIsSettingsOpen(false);
             }}
-            className="width-full lowercase cursor-pointer"
+            className="width-full lowercase"
           >
             done
           </Button>
@@ -295,11 +237,11 @@ export function SettingsDialog() {
             variant="Standard"
             size="Medium"
             onClick={resetTheme}
-            className="width-full lowercase cursor-pointer"
+            className="width-full lowercase"
           >
             reset default
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

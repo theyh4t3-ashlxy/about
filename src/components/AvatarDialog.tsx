@@ -1,12 +1,19 @@
 import React, { useState } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Button,
-  Icon,
   Avatar,
-  Badge,
+  Button,
+  Chip,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  Divider,
+  List,
+  ListItem,
+  ListItemRadioAccessory,
+  StatusBadge,
+  TextInput,
 } from "@rbx/foundation-ui";
 import { useTheme, moodPresets } from "../context/ThemeContext";
 import { avatarPresets } from "../data/avatars";
@@ -42,10 +49,8 @@ export function AvatarDialog() {
       open={isAvatarDialogOpen}
       onOpenChange={setIsAvatarDialogOpen}
     >
-      <DialogContent className="max-width-[620px] clip shadow-transient-high">
-        {/* Content Wrapper */}
-        <div className="padding-x-xlarge padding-top-xlarge padding-bottom-large text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
-          {/* Header */}
+      <DialogContent className="max-width-[620px] bg-surface-100 clip shadow-transient-high">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
           <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <DialogTitle className="text-heading-small margin-none content-emphasis lowercase font-extended">
               persona & status mood
@@ -55,127 +60,92 @@ export function AvatarDialog() {
             </p>
           </div>
 
-          {/* Section 1: Preset Avatars */}
+          {/* Preset Avatars via Foundation List & ListItem */}
           <div className="flex flex-col gap-small">
             <span className="text-label-medium content-sub lowercase">
               which ashley do you want?
             </span>
-            <div className="flex flex-col gap-small">
-              {avatarPresets.map((preset) => {
+            <List className="bg-surface-0 stroke-standard stroke-default radius-medium clip">
+              {avatarPresets.map((preset, idx) => {
                 const isSelected = avatarId === preset.id;
-
                 return (
-                  <button
+                  <ListItem
                     key={preset.id}
-                    type="button"
-                    onClick={() => setAvatar(preset.id)}
-                    data-state={isSelected ? "checked" : "unchecked"}
-                    className="foundation-web-button relative clip group/interactable focus-visible:outline-focus cursor-pointer flex flex-row items-center justify-between width-full padding-small radius-medium stroke-standard stroke-default bg-none data-[state=checked]:bg-shift-200 text-align-x-left transition-colors"
-                  >
-                    {/* State Layer */}
-                    <div
-                      aria-hidden="true"
-                      data-testid="foundation-web-state-layer"
-                      className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-                    />
-
-                    {/* Left Side: Avatar & Text */}
-                    <div className="flex flex-row items-center gap-medium min-width-0 relative z-10">
-                      <div className="size-1000 shrink-0 radius-circle clip flex items-center justify-center bg-shift-100 stroke-standard stroke-default">
-                        <Avatar
-                          src={preset.src}
-                          initials={preset.initials || "AS"}
-                          size="Medium"
-                          alt={preset.name}
-                          className="object-cover width-full height-full"
-                        />
-                      </div>
-
-                      <div className="flex flex-col items-start min-width-0">
-                        <span className="text-label-medium font-extended content-emphasis text-truncate-end">
-                          {preset.name}
-                        </span>
-                        <span className="text-caption-small content-muted text-truncate-end">
-                          {preset.subtitle}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Right Side: Radio Indicator */}
-                    <div className="relative z-10 shrink-0 flex items-center justify-center padding-x-small">
-                      <div
-                        data-state={isSelected ? "checked" : "unchecked"}
-                        className="size-500 radius-circle stroke-standard flex items-center justify-center transition-colors data-[state=checked]:stroke-emphasis data-[state=unchecked]:stroke-default"
-                      >
-                        {isSelected && (
-                          <div className="size-250 radius-circle bg-system-emphasis shadow-sm" />
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                    isContained={true}
+                    size="Medium"
+                    divider={idx < avatarPresets.length - 1 ? "Inset" : "None"}
+                    leading={
+                      <Avatar
+                        src={preset.src}
+                        initials={preset.initials || "AS"}
+                        size="Medium"
+                        hasBorder={isSelected}
+                        alt={preset.name}
+                      />
+                    }
+                    title={preset.name}
+                    metadata={preset.subtitle}
+                    trailing={<ListItemRadioAccessory isSelected={isSelected} />}
+                    onSelect={() => setAvatar(preset.id)}
+                  />
                 );
               })}
-            </div>
+            </List>
           </div>
 
-          {/* Section 2: Status Mood Switcher */}
+          {/* Status Mood Switcher */}
           <div className="flex flex-col gap-small">
             <div className="flex items-center justify-between">
               <span className="text-label-medium content-sub lowercase">
                 active status line
               </span>
-              <Badge label={statusMood} size="Small" variant="Success" />
+              <StatusBadge label={statusMood} size="Small" variant="Success" shape="Box" />
             </div>
 
-            {/* Quick Mood Chips */}
             <div className="flex flex-wrap gap-xsmall">
               {moodPresets.map((mood) => {
                 const isSelected = statusMood.toLowerCase() === mood.toLowerCase();
                 return (
-                  <button
+                  <Chip
                     key={mood}
-                    type="button"
-                    onClick={() => {
+                    size="Small"
+                    variant="Standard"
+                    text={mood}
+                    isChecked={isSelected}
+                    onCheckedChange={() => {
                       setStatusMood(mood);
                       playSound("pop");
                     }}
-                    data-state={isSelected ? "checked" : "unchecked"}
-                    className="foundation-web-button relative clip group/interactable focus-visible:outline-focus cursor-pointer padding-x-small padding-y-xsmall radius-small text-label-small stroke-standard stroke-default bg-surface-100 data-[state=checked]:bg-system-emphasis data-[state=checked]:content-inverse-emphasis data-[state=unchecked]:content-default transition-colors lowercase"
-                  >
-                    <div
-                      aria-hidden="true"
-                      data-testid="foundation-web-state-layer"
-                      className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-                    />
-                    <span className="relative z-10">{mood}</span>
-                  </button>
+                    className="lowercase"
+                  />
                 );
               })}
             </div>
 
-            {/* Custom Mood Input */}
-            <form onSubmit={handleCustomMoodSubmit} className="flex gap-small margin-top-xxsmall">
-              <input
-                type="text"
+            <form onSubmit={handleCustomMoodSubmit} className="flex items-start gap-small margin-top-xxsmall">
+              <TextInput
+                size="Small"
                 value={customMoodInput}
                 onChange={(e) => setCustomMoodInput(e.target.value)}
                 placeholder="type custom status..."
-                className="width-full padding-x-medium height-800 radius-medium bg-shift-100 stroke-standard stroke-default outline-none content-emphasis placeholder:content-muted text-body-medium font-mono lowercase"
+                aria-label="custom status mood"
+                className="grow-1"
               />
               <Button
                 variant="Standard"
                 size="Small"
                 type="submit"
-                className="shrink-0 cursor-pointer lowercase"
+                className="shrink-0 lowercase"
               >
-                <span>set</span>
+                set
               </Button>
             </form>
           </div>
-        </div>
+        </DialogBody>
 
-        {/* Footer */}
-        <div className="padding-x-xlarge padding-bottom-xlarge width-full flex flex-col gap-small">
+        <Divider />
+
+        <DialogFooter className="padding-x-xlarge padding-y-medium width-full flex flex-col gap-small bg-surface-100">
           <Button
             variant="Emphasis"
             size="Medium"
@@ -183,11 +153,11 @@ export function AvatarDialog() {
               playSound("pop");
               setIsAvatarDialogOpen(false);
             }}
-            className="width-full cursor-pointer lowercase"
+            className="width-full lowercase"
           >
-            <span>done</span>
+            done
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

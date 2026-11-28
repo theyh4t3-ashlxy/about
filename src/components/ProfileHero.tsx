@@ -1,5 +1,13 @@
 import React from "react";
-import { Avatar, Badge, Button, Icon } from "@rbx/foundation-ui";
+import {
+  Avatar,
+  Button,
+  Card,
+  Icon,
+  StatusBadge,
+  Tooltip,
+  TooltipTrigger,
+} from "@rbx/foundation-ui";
 import { profileData } from "../data/profile";
 import { useTheme } from "../context/ThemeContext";
 
@@ -7,48 +15,60 @@ export function ProfileHero() {
   const { avatarSrc, avatarInitials, setIsAvatarDialogOpen, statusMood, playSound } = useTheme();
 
   return (
-    <div className="bg-surface-100 stroke-standard stroke-default radius-large padding-large sm:padding-xlarge transition-colors">
+    <Card variant="Standard" density="Default" className="bg-surface-100 transition-colors">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-large">
         <div className="flex items-start sm:items-center gap-medium min-width-0">
-          <button
-            type="button"
-            onClick={() => {
-              playSound("pop");
-              setIsAvatarDialogOpen(true);
-            }}
-            className="group relative cursor-pointer radius-circle padding-none stroke-none bg-none outline-none focus-visible:outline-focus shrink-0 transition-transform active:scale-95"
-            aria-label="switch profile picture"
-            title="click to change persona and mood"
-          >
-            <Avatar
-              src={avatarSrc}
-              initials={avatarInitials}
-              size="XLarge"
-              status="InExperience"
-              alt="Ashley avatar"
-              className="shrink-0"
-            />
-            <div className="absolute inset-[0] radius-circle bg-common-backdrop opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <Icon name="icon-regular-photo-camera" size="Small" className="content-emphasis drop-shadow" />
-            </div>
-          </button>
-
-          <div className="flex flex-col gap-xxsmall min-width-0">
-            <div className="flex flex-wrap items-center gap-small">
-              <h1 className="text-heading-large font-extended content-emphasis tracking-tight text-truncate-end lowercase">
-                {profileData.handle}
-              </h1>
+          <Tooltip position="bottom-start" title="switch persona & mood (a)">
+            <TooltipTrigger asChild>
               <button
                 type="button"
                 onClick={() => {
                   playSound("pop");
                   setIsAvatarDialogOpen(true);
                 }}
-                className="padding-none stroke-none bg-none outline-none cursor-pointer flex items-center"
-                title="click to change status mood"
+                className="group relative cursor-pointer radius-circle padding-none stroke-none bg-none outline-none focus-visible:outline-focus shrink-0 transition-transform active:scale-95"
+                aria-label="switch profile picture"
               >
-                <Badge label={statusMood} size="Small" variant="Success" />
+                <Avatar
+                  src={avatarSrc}
+                  initials={avatarInitials}
+                  size="XLarge"
+                  status="InExperience"
+                  alt="Ashley avatar"
+                  className="shrink-0"
+                />
+                <div className="absolute inset-[0] radius-circle bg-common-backdrop opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Icon name="icon-regular-photo-camera" size="Small" className="content-emphasis drop-shadow" />
+                </div>
               </button>
+            </TooltipTrigger>
+          </Tooltip>
+
+          <div className="flex flex-col gap-xxsmall min-width-0">
+            <div className="flex flex-wrap items-center gap-small">
+              <h1 className="text-heading-large font-extended content-emphasis tracking-tight text-truncate-end lowercase">
+                {profileData.handle}
+              </h1>
+              <Tooltip position="top-center" title="change status mood (a)">
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSound("pop");
+                      setIsAvatarDialogOpen(true);
+                    }}
+                    className="padding-none stroke-none bg-none outline-none focus-visible:outline-focus radius-small cursor-pointer flex items-center"
+                    aria-label="change status mood"
+                  >
+                    <StatusBadge
+                      label={statusMood}
+                      size="Small"
+                      variant="Success"
+                      shape="Box"
+                    />
+                  </button>
+                </TooltipTrigger>
+              </Tooltip>
             </div>
 
             <div className="flex flex-wrap items-center gap-xsmall text-body-medium content-muted padding-top-xxsmall">
@@ -69,23 +89,19 @@ export function ProfileHero() {
 
         <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-small sm:border-0 stroke-t padding-top-small sm:padding-top-none shrink-0">
           <Button
-            asChild
+            as="a"
+            href={profileData.socials.github}
+            target="_blank"
+            rel="noreferrer"
             variant="Emphasis"
             size="Medium"
-            className="cursor-pointer"
+            icon="icon-regular-github"
+            className="lowercase"
           >
-            <a
-              href={profileData.socials.github}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-xsmall"
-            >
-              <span>github profile</span>
-              <Icon name="icon-regular-arrow-up-right-from-square" size="XSmall" />
-            </a>
+            github profile
           </Button>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

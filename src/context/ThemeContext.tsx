@@ -7,14 +7,14 @@ import { playTactileClick, SwitchSound } from "../utils/audio";
 export type ThemeMode = "auto" | "light" | "dark";
 
 export const moodPresets = [
-  "in experience",
-  "compiling nixos 26.11",
-  "crying over css grid",
-  "debugging race conditions",
-  "staring at xrandr telemetry",
-  "38% juice remaining",
-  "optimizing kernel params",
-  "offline in vim",
+  "vibe coding",
+  "at school",
+  "chilling",
+  "listening to music",
+  "tweaking dotfiles",
+  "playing games",
+  "afk",
+  "offline",
 ];
 
 interface ThemeContextType {
@@ -64,7 +64,7 @@ const STORAGE_KEY = "about-theme-config-v4";
 const AVATAR_STORAGE_KEY = "about-avatar-config-v1";
 const SOUND_STORAGE_KEY = "about-sound-config-v1";
 const SCANLINES_STORAGE_KEY = "about-scanlines-config-v1";
-const MOOD_STORAGE_KEY = "about-status-mood-v1";
+const MOOD_STORAGE_KEY = "about-status-mood-v2";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
@@ -157,7 +157,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem(MOOD_STORAGE_KEY);
       if (saved) return saved;
     } catch {}
-    return "in experience";
+    return "vibe coding";
   });
 
   const [avatarState, setAvatarState] = useState<{ id: string }>(() => {

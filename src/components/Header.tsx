@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Icon, StatusIndicator, Avatar } from "@rbx/foundation-ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  IconButton,
+  StatusBadge,
+  Tooltip,
+  TooltipTrigger,
+} from "@rbx/foundation-ui";
 import { useTheme } from "../context/ThemeContext";
 
 export function Header() {
@@ -28,116 +36,114 @@ export function Header() {
   }, []);
 
   return (
-    <header className="width-full bg-surface-100 sticky top-[0] [z-index:50] lowercase">
-      <div className="max-width-[1024px] width-full margin-x-auto padding-x-medium padding-y-small flex items-center justify-between">
-
+    <header className="width-full bg-surface-100 stroke-b sticky top-[0] [z-index:50] lowercase">
+      <div className="max-width-[1024px] width-full margin-x-auto padding-x-medium padding-y-small flex items-center justify-between gap-small">
         {/* Brand + Avatar */}
         <div className="flex items-center gap-small min-width-0">
-          <button
-            type="button"
-            onClick={() => {
-              playSound("pop");
-              setIsAvatarDialogOpen(true);
-            }}
-            className="group cursor-pointer padding-none stroke-none bg-none outline-none flex items-center shrink-0"
-            title="switch persona & mood"
-          >
-            <Avatar
-              src={avatarSrc}
-              initials={avatarInitials}
-              size="Small"
-              hasBorder={true}
-              alt="ashley"
-              className="shrink-0"
-            />
-          </button>
+          <Tooltip position="bottom-start" title="switch persona & mood">
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => {
+                  playSound("pop");
+                  setIsAvatarDialogOpen(true);
+                }}
+                className="group cursor-pointer padding-none stroke-none bg-none outline-none focus-visible:outline-focus radius-circle flex items-center shrink-0"
+                aria-label="switch persona & mood"
+              >
+                <Avatar
+                  src={avatarSrc}
+                  initials={avatarInitials}
+                  size="Small"
+                  hasBorder={true}
+                  alt="ashley"
+                  className="shrink-0"
+                />
+              </button>
+            </TooltipTrigger>
+          </Tooltip>
           <span className="font-extended text-title-medium content-emphasis text-truncate-end">
             ashley
           </span>
         </div>
 
         {/* Telemetry + Shortcuts + Settings */}
-        <div className="flex items-center gap-small text-label-small content-muted shrink-0 font-mono">
+        <div className="flex items-center gap-xsmall shrink-0">
+          <StatusBadge
+            label={`online · ${time || "21:00"}`}
+            variant="Success"
+            size="Small"
+            shape="Box"
+            className="font-mono"
+          />
 
-          {/* Online + Time */}
-          <div className="flex items-center gap-xsmall bg-shift-100 padding-x-small padding-y-xsmall radius-small shrink-0">
-            <StatusIndicator variant="Dot" color="Success" size="Small" />
-            <span className="content-default">online</span>
-            <span className="content-sub">|</span>
-            <span className="content-emphasis">{time || "15:23"}</span>
-          </div>
-
-          {/* Battery + Temp */}
-          <div className="hidden md:flex items-center gap-small shrink-0">
-            <span className="bg-shift-100 padding-x-small padding-y-xsmall radius-small content-default flex items-center gap-xsmall">
-              <Icon name="icon-regular-lightning-bolt" size="XSmall" className="content-system-emphasis" />
-              <span>38% juice</span>
-            </span>
-            <span className="bg-shift-100 padding-x-small padding-y-xsmall radius-small content-default flex items-center gap-xsmall">
-              <Icon name="icon-regular-speedometer" size="XSmall" className="content-system-warning" />
-              <span>52°c</span>
-            </span>
-          </div>
-
-          {/* Mechanical Audio Mute Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              playSound("clicky");
-            }}
-            className="foundation-web-button relative clip group/interactable focus-visible:outline-focus cursor-pointer hidden sm:flex items-center justify-center bg-shift-100 padding-x-small padding-y-xsmall radius-small content-default shrink-0 stroke-none"
-            title={soundEnabled ? "mute mechanical clicks (press M)" : "enable mechanical clicks (press M)"}
-          >
-            <div
-              aria-hidden="true"
-              data-testid="foundation-web-state-layer"
-              className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-            />
-            <Icon
-              name={soundEnabled ? "icon-regular-speaker" : "icon-regular-speaker-slash"}
+          <div className="hidden md:flex items-center gap-xsmall shrink-0">
+            <Badge
+              icon="icon-regular-lightning-bolt"
+              label="35% juice"
               size="Small"
-              className="relative z-10"
+              variant="Neutral"
+              shape="Box"
+              className="font-mono"
             />
-          </button>
-
-          {/* Keyboard Shortcuts Trigger */}
-          <button
-            type="button"
-            onClick={() => {
-              playSound("pop");
-              setIsShortcutsOpen(true);
-            }}
-            className="foundation-web-button relative clip group/interactable focus-visible:outline-focus cursor-pointer hidden sm:flex items-center justify-center bg-shift-100 padding-x-small padding-y-xsmall radius-small content-default shrink-0 stroke-none"
-            title="keyboard shortcuts (press ?)"
-          >
-            <div
-              aria-hidden="true"
-              data-testid="foundation-web-state-layer"
-              className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
+            <Badge
+              icon="icon-regular-speedometer"
+              label="52°c"
+              size="Small"
+              variant="Warning"
+              shape="Box"
+              className="font-mono"
             />
-            <Icon name="icon-regular-keyboard" size="Small" className="relative z-10" />
-          </button>
+          </div>
 
-          {/* Settings — Native Foundation Button */}
-          <button
-            type="button"
+          <div className="hidden sm:flex items-center gap-xsmall shrink-0">
+            <Tooltip
+              position="bottom-center"
+              title={soundEnabled ? "mute clicks (m)" : "enable clicks (m)"}
+            >
+              <TooltipTrigger asChild>
+                <IconButton
+                  variant="Standard"
+                  size="Small"
+                  icon={soundEnabled ? "icon-regular-speaker" : "icon-regular-speaker-slash"}
+                  ariaLabel={soundEnabled ? "mute mechanical clicks" : "enable mechanical clicks"}
+                  onClick={() => {
+                    const next = !soundEnabled;
+                    setSoundEnabled(next);
+                    playSound("clicky");
+                  }}
+                />
+              </TooltipTrigger>
+            </Tooltip>
+
+            <Tooltip position="bottom-center" title="keyboard shortcuts (?)">
+              <TooltipTrigger asChild>
+                <IconButton
+                  variant="Standard"
+                  size="Small"
+                  icon="icon-regular-keyboard"
+                  ariaLabel="keyboard shortcuts"
+                  onClick={() => {
+                    playSound("pop");
+                    setIsShortcutsOpen(true);
+                  }}
+                />
+              </TooltipTrigger>
+            </Tooltip>
+          </div>
+
+          <Button
+            variant="Standard"
+            size="Small"
+            icon="icon-regular-gear"
             onClick={() => {
               playSound("pop");
               setIsSettingsOpen(true);
             }}
-            className="foundation-web-button relative clip group/interactable focus-visible:outline-focus cursor-pointer flex items-center justify-center bg-shift-100 padding-x-small padding-y-xsmall radius-small content-default gap-xsmall shrink-0 stroke-none"
-            aria-label="theme settings"
+            className="lowercase shrink-0"
           >
-            <div
-              aria-hidden="true"
-              data-testid="foundation-web-state-layer"
-              className="absolute inset-[0] transition-colors group-hover/interactable:bg-[var(--color-state-hover)] group-active/interactable:bg-[var(--color-state-press)]"
-            />
-            <span className="lowercase relative z-10">settings</span>
-            <Icon name="icon-regular-gear" size="Small" className="relative z-10" />
-          </button>
+            settings
+          </Button>
         </div>
       </div>
     </header>

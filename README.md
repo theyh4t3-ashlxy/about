@@ -1,4 +1,4 @@
-**[here](https://theyh4t3-ashlxy.github.io/psyche/)** is the website.
+**[here](https://theyh4t3-ashlxy.github.io/about/)** is the website.
 
 ### why?
 

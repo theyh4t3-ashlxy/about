@@ -1,5 +1,15 @@
 import React from "react";
-import { Tabs, TabsList, TabsTrigger, TabsContent, Icon, Badge } from "@rbx/foundation-ui";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  Icon,
+  Badge,
+  Divider,
+  Link,
+  Button,
+} from "@rbx/foundation-ui";
 import { Header } from "./components/Header";
 import { ProfileHero } from "./components/ProfileHero";
 import { TelemetryView } from "./components/TelemetryView";
@@ -12,6 +22,7 @@ import { AvatarDialog } from "./components/AvatarDialog";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { anomaliesData } from "./data/anomalies";
 
 function MainDashboard() {
   const {
@@ -22,12 +33,12 @@ function MainDashboard() {
     playSound,
   } = useTheme();
 
-  // Bind global keyboard shortcuts (1-4 tabs, s, a, c, m, ?)
   useKeyboardShortcuts();
+
+  const openIssuesCount = anomaliesData.filter((item) => item.status === "open").length;
 
   return (
     <div className="min-h-[100dvh] bg-surface-0 content-default flex flex-col font-sans selection:bg-system-emphasis/30 transition-colors duration-200 relative">
-      {/* CRT Scanline & Phosphor Overlay */}
       {isScanlinesEnabled && (
         <div
           aria-hidden="true"
@@ -65,9 +76,9 @@ function MainDashboard() {
               <Icon name="icon-regular-bug" size="Small" />
               <span>known issues</span>
               <Badge
-                label="1 open"
+                label={`${openIssuesCount} open`}
                 size="XSmall"
-                variant="Warning"
+                variant={openIssuesCount > 0 ? "Warning" : "Success"}
                 shape="Box"
                 className="margin-left-xsmall font-mono"
               />
@@ -92,23 +103,36 @@ function MainDashboard() {
         </Tabs>
       </main>
 
-      <footer className="width-full stroke-t bg-surface-100 padding-y-large text-center text-caption-large font-mono content-muted flex flex-col sm:flex-row items-center justify-center gap-small sm:gap-medium">
+      <Divider />
+
+      <footer className="width-full bg-surface-100 padding-y-large padding-x-medium text-caption-large font-mono content-muted flex flex-col sm:flex-row items-center justify-center gap-small sm:gap-medium lowercase">
         <span>thinkpad t16 · nixos 26.11</span>
         <span className="hidden sm:inline">·</span>
-        <button
-          type="button"
+        <Link
+          as="a"
+          href="https://github.com/theyh4t3-ashlxy/about"
+          target="_blank"
+          rel="noreferrer"
+          size="Small"
+          color="Standard"
+          variant="Standalone"
+          className="font-mono lowercase"
+        >
+          theyh4t3-ashlxy/about
+        </Link>
+        <span className="hidden sm:inline">·</span>
+        <Button
+          variant="Utility"
+          size="XSmall"
+          icon="icon-regular-keyboard"
           onClick={() => {
             playSound("pop");
             setIsShortcutsOpen(true);
           }}
-          className="padding-none stroke-none bg-none outline-none cursor-pointer content-muted hover:content-emphasis transition-colors flex items-center gap-xxsmall"
+          className="font-mono lowercase"
         >
-          <span>press</span>
-          <kbd className="bg-surface-200 stroke-standard stroke-default radius-xsmall padding-x-xxsmall content-emphasis font-bold">
-            ?
-          </kbd>
-          <span>for shortcuts</span>
-        </button>
+          shortcuts (?)
+        </Button>
       </footer>
 
       <SettingsDialog />

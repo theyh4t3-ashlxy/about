@@ -1,10 +1,15 @@
 import React from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogTitle,
+  Divider,
   Icon,
+  List,
+  ListItem,
 } from "@rbx/foundation-ui";
 import { useTheme } from "../context/ThemeContext";
 
@@ -32,10 +37,8 @@ export function ShortcutsDialog() {
       open={isShortcutsOpen}
       onOpenChange={setIsShortcutsOpen}
     >
-      <DialogContent className="max-width-[576px] clip shadow-transient-high">
-        {/* Content Wrapper */}
-        <div className="padding-x-xlarge padding-top-xlarge padding-bottom-large text-body-medium flex flex-col gap-large font-builder lowercase">
-          {/* Header */}
+      <DialogContent className="max-width-[576px] bg-surface-100 clip shadow-transient-high">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
           <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <div className="flex items-center gap-small">
               <Icon name="icon-regular-keyboard" size="Medium" className="content-emphasis" />
@@ -48,26 +51,28 @@ export function ShortcutsDialog() {
             </p>
           </div>
 
-          {/* Shortcuts Grid */}
-          <div className="flex flex-col gap-xsmall">
-            {shortcutList.map((item) => (
-              <div
+          <List className="bg-surface-0 stroke-standard stroke-default radius-medium clip">
+            {shortcutList.map((item, idx) => (
+              <ListItem
                 key={item.key}
-                className="flex items-center justify-between padding-x-medium padding-y-small radius-small bg-shift-100 stroke-standard stroke-default"
-              >
-                <span className="text-body-medium content-default">
-                  {item.description}
-                </span>
-                <kbd className="font-mono text-label-small font-bold content-emphasis bg-surface-200 stroke-standard stroke-default radius-xsmall padding-x-small padding-y-none shadow-sm">
-                  {item.key}
-                </kbd>
-              </div>
+                isContained={true}
+                size="Small"
+                isTitleBold={false}
+                divider={idx < shortcutList.length - 1 ? "Inset" : "None"}
+                title={item.description}
+                trailing={
+                  <kbd className="font-mono text-label-small font-bold content-emphasis bg-surface-200 stroke-standard stroke-default radius-xsmall padding-x-small padding-y-none shadow-sm">
+                    {item.key}
+                  </kbd>
+                }
+              />
             ))}
-          </div>
-        </div>
+          </List>
+        </DialogBody>
 
-        {/* Footer */}
-        <div className="padding-x-xlarge padding-bottom-xlarge width-full flex flex-col gap-small">
+        <Divider />
+
+        <DialogFooter className="padding-x-xlarge padding-y-medium width-full flex flex-col gap-small bg-surface-100">
           <Button
             variant="Emphasis"
             size="Medium"
@@ -75,11 +80,11 @@ export function ShortcutsDialog() {
               playSound("pop");
               setIsShortcutsOpen(false);
             }}
-            className="width-full cursor-pointer lowercase"
+            className="width-full lowercase"
           >
-            <span>got it</span>
+            got it
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
