@@ -59,7 +59,7 @@ function TelemetrySection({
             key={spec.title}
             variant="Standard"
             density="Default"
-            className="bg-surface-100 hover:stroke-emphasis transition-colors"
+            className="bg-surface-100 hover:stroke-emphasis transition-colors duration-200 ease-standard-out"
           >
             <div className="flex flex-col gap-small">
               <div className="flex items-start justify-between gap-small">

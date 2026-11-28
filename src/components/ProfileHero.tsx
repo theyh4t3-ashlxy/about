@@ -15,7 +15,7 @@ export function ProfileHero() {
   const { avatarSrc, avatarInitials, setIsAvatarDialogOpen, statusMood, playSound } = useTheme();
 
   return (
-    <Card variant="Standard" density="Default" className="bg-surface-100 transition-colors">
+    <Card variant="Standard" density="Default" className="bg-surface-100 transition-colors duration-200 ease-standard-out">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-large">
         <div className="flex items-start sm:items-center gap-medium min-width-0">
           <Tooltip position="bottom-start" title="switch persona & mood (a)">
@@ -26,7 +26,7 @@ export function ProfileHero() {
                   playSound("pop");
                   setIsAvatarDialogOpen(true);
                 }}
-                className="group relative cursor-pointer radius-circle padding-none stroke-none bg-none outline-none focus-visible:outline-focus shrink-0 transition-transform active:scale-95"
+                className="group relative cursor-pointer radius-circle padding-none stroke-none bg-none outline-none focus-visible:outline-focus shrink-0 motion-safe:transition-transform duration-100 ease-standard-out active:scale-95"
                 aria-label="switch profile picture"
               >
                 <Avatar
@@ -37,7 +37,7 @@ export function ProfileHero() {
                   alt="Ashley avatar"
                   className="shrink-0"
                 />
-                <div className="absolute inset-[0] radius-circle bg-common-backdrop opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <div className="absolute inset-[0] radius-circle bg-common-backdrop opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-standard-out flex items-center justify-center">
                   <Icon name="icon-regular-photo-camera" size="Small" className="content-emphasis drop-shadow" />
                 </div>
               </button>

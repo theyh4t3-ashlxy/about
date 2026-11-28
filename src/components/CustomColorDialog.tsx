@@ -123,7 +123,7 @@ export function CustomColorDialog() {
                         }}
                         data-state={isSelected ? "checked" : "unchecked"}
                         aria-label={`select ${swatch.name} swatch`}
-                        className="relative clip focus-visible:outline-focus flex items-center justify-center size-800 radius-circle bg-none data-[state=checked]:stroke-[3px] data-[state=checked]:stroke-system-contrast data-[state=unchecked]:stroke-standard data-[state=unchecked]:stroke-default cursor-pointer transition-all"
+                        className="relative clip focus-visible:outline-focus flex items-center justify-center size-800 radius-circle bg-none data-[state=checked]:stroke-[3px] data-[state=checked]:stroke-system-contrast data-[state=unchecked]:stroke-standard data-[state=unchecked]:stroke-default cursor-pointer motion-safe:transition-transform duration-200 ease-standard-out hover:scale-105 active:scale-95"
                         style={{ backgroundColor: swatch.color }}
                       >
                         {isSelected && (

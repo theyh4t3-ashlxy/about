@@ -39,7 +39,7 @@ function MainDashboard() {
   const openIssuesCount = anomaliesData.filter((item) => item.status === "open").length;
 
   return (
-    <div className="min-h-[100dvh] bg-surface-0 content-default flex flex-col font-sans selection:bg-system-emphasis/30 transition-colors duration-200 relative">
+    <div className="min-h-[100dvh] bg-surface-0 content-default flex flex-col font-sans selection:bg-system-emphasis/30 transition-colors duration-200 ease-standard-out relative">
       {isScanlinesEnabled && (
         <div
           aria-hidden="true"
@@ -86,19 +86,19 @@ function MainDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="telemetry" className="outline-none focus:outline-none">
+          <TabsContent value="telemetry" className="tab-panel-enter outline-none focus:outline-none">
             <TelemetryView />
           </TabsContent>
 
-          <TabsContent value="projects" className="outline-none focus:outline-none">
+          <TabsContent value="projects" className="tab-panel-enter outline-none focus:outline-none">
             <ProjectsView />
           </TabsContent>
 
-          <TabsContent value="media" className="outline-none focus:outline-none">
+          <TabsContent value="media" className="tab-panel-enter outline-none focus:outline-none">
             <MediaView />
           </TabsContent>
 
-          <TabsContent value="bugs" className="outline-none focus:outline-none">
+          <TabsContent value="bugs" className="tab-panel-enter outline-none focus:outline-none">
             <AnomaliesView />
           </TabsContent>
         </Tabs>

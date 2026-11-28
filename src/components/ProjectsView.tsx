@@ -143,14 +143,18 @@ export function ProjectsView() {
               key={project.id}
               variant="Standard"
               density="Default"
-              className="bg-surface-100 hover:stroke-emphasis transition-colors flex flex-col justify-between"
+              className="group bg-surface-100 hover:stroke-emphasis transition-colors duration-200 ease-standard-out flex flex-col justify-between"
             >
               <div className="flex flex-col gap-medium height-full justify-between">
                 <div className="flex flex-col gap-small">
                   <div className="flex items-start justify-between gap-small">
                     <div className="flex items-center gap-small min-width-0">
                       <div className="padding-small radius-small bg-surface-200 shrink-0">
-                        <Icon name={project.icon} size="Medium" className="content-emphasis" />
+                        <Icon
+                          name={project.icon}
+                          size="Medium"
+                          className="content-emphasis motion-safe:transition-transform duration-200 ease-standard-out group-hover:scale-105"
+                        />
                       </div>
                       <span className="font-mono text-title-small content-emphasis break-all">
                         {project.title}

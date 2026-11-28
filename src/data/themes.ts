@@ -12,8 +12,8 @@ export interface FoundationThemePreset {
 
 export const themePresets: FoundationThemePreset[] = [
   {
-    id: "default",
-    name: "charcoal",
+    id: "blue",
+    name: "blue",
     accentColor: "#335fff",
     darkSurface0: "#121215",
     darkSurface100: "#191a1f",
@@ -23,7 +23,18 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#eeeff1",
   },
   {
-    id: "cosmic-dust",
+    id: "cerulean",
+    name: "cerulean",
+    accentColor: "#065684",
+    darkSurface0: "#043b5d",
+    darkSurface100: "#054065",
+    darkSurface200: "#06476f",
+    lightSurface0: "#c2f0fa",
+    lightSurface100: "#ace9f6",
+    lightSurface200: "#c2f0fa",
+  },
+  {
+    id: "purple",
     name: "purple",
     accentColor: "#6625d0",
     darkSurface0: "#480b98",
@@ -34,19 +45,8 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#ede6ff",
   },
   {
-    id: "polar-freeze",
-    name: "blue",
-    accentColor: "#065684",
-    darkSurface0: "#043b5d",
-    darkSurface100: "#054065",
-    darkSurface200: "#06476f",
-    lightSurface0: "#c2f0fa",
-    lightSurface100: "#ace9f6",
-    lightSurface200: "#c2f0fa",
-  },
-  {
-    id: "super-charge",
-    name: "green",
+    id: "emerald",
+    name: "emerald",
     accentColor: "#045d4a",
     darkSurface0: "#043e32",
     darkSurface100: "#024537",
@@ -56,8 +56,8 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#d0f2d1",
   },
   {
-    id: "electric-lime",
-    name: "lime",
+    id: "olive",
+    name: "olive",
     accentColor: "#455903",
     darkSurface0: "#2e3c02",
     darkSurface100: "#334202",
@@ -67,7 +67,7 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#dff1b4",
   },
   {
-    id: "circuit-rush",
+    id: "cyan",
     name: "cyan",
     accentColor: "#0097a7",
     darkSurface0: "#062720",
@@ -78,8 +78,8 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#eaffea",
   },
   {
-    id: "lava-glow",
-    name: "red",
+    id: "crimson",
+    name: "crimson",
     accentColor: "#a71811",
     darkSurface0: "#6b0f0b",
     darkSurface100: "#77110c",
@@ -89,8 +89,8 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#ffe5e0",
   },
   {
-    id: "star-burst",
-    name: "pink",
+    id: "rose",
+    name: "rose",
     accentColor: "#a5094f",
     darkSurface0: "#710437",
     darkSurface100: "#7b053b",
@@ -100,7 +100,7 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#fbe3e9",
   },
   {
-    id: "pixel-pop",
+    id: "magenta",
     name: "magenta",
     accentColor: "#8e1f8e",
     darkSurface0: "#5d0e5d",
@@ -111,7 +111,7 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#fee2fc",
   },
   {
-    id: "hyper-plum",
+    id: "plum",
     name: "plum",
     accentColor: "#4a148c",
     darkSurface0: "#470626",
@@ -122,7 +122,7 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#fff6f8",
   },
   {
-    id: "inferno-blast",
+    id: "orange",
     name: "orange",
     accentColor: "#d84315",
     darkSurface0: "#410a06",
@@ -133,8 +133,8 @@ export const themePresets: FoundationThemePreset[] = [
     lightSurface200: "#fff8f6",
   },
   {
-    id: "halloween-2026",
-    name: "halloween",
+    id: "red",
+    name: "red",
     accentColor: "#e92127",
     darkSurface0: "#180404",
     darkSurface100: "#240606",
@@ -145,6 +145,23 @@ export const themePresets: FoundationThemePreset[] = [
   },
 ];
 
+export const legacyPresetIdMap: Record<string, string> = {
+  default: "blue",
+  charcoal: "blue",
+  "cosmic-dust": "purple",
+  "polar-freeze": "cerulean",
+  "super-charge": "emerald",
+  "electric-lime": "olive",
+  "circuit-rush": "cyan",
+  "lava-glow": "crimson",
+  "star-burst": "rose",
+  "pixel-pop": "magenta",
+  "hyper-plum": "plum",
+  "inferno-blast": "orange",
+  "halloween-2026": "red",
+  halloween: "red",
+};
+
 export const customColorSwatches = [
   { name: "cyan", color: "#00e5ff" },
   { name: "yellow", color: "#ffd600" },
@@ -152,5 +169,5 @@ export const customColorSwatches = [
   { name: "lime", color: "#a6ff00" },
   { name: "indigo", color: "#6366f1" },
   { name: "orange", color: "#ff5722" },
-  { name: "teal", color: "#00f0a8" },
+  { name: "mint", color: "#00f0a8" },
 ];

@@ -41,7 +41,7 @@ export function MediaView() {
             key={item.id}
             variant="Standard"
             density="Compact"
-            className="bg-surface-100 hover:stroke-emphasis transition-colors flex flex-col justify-between"
+            className="group bg-surface-100 hover:stroke-emphasis transition-colors duration-200 ease-standard-out flex flex-col justify-between"
           >
             <div className="flex flex-col gap-small height-full justify-between">
               <div className="flex flex-row items-start justify-between gap-small">
@@ -87,14 +87,14 @@ export function MediaView() {
                   <button
                     type="button"
                     onClick={() => openCapture(item)}
-                    className="width-full height-full padding-none stroke-none bg-none cursor-pointer block"
+                    className="width-full height-full padding-none stroke-none bg-none cursor-pointer block overflow-hidden"
                     aria-label={`inspect ${item.title}`}
                   >
                     <Media
                       aspectRatio="16:9"
                       src={item.src}
                       alt={item.title}
-                      className="width-full height-full object-cover"
+                      className="width-full height-full object-cover motion-safe:transition-transform duration-200 ease-standard-out group-hover:scale-105"
                     />
                   </button>
                 )}

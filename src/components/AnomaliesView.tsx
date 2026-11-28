@@ -68,7 +68,7 @@ export function AnomaliesView() {
         </div>
       </div>
 
-      <List className="bg-surface-100 stroke-standard stroke-default radius-large clip">
+      <List className="bg-surface-100 stroke-standard stroke-default hover:stroke-emphasis transition-colors duration-200 ease-standard-out radius-large clip">
         {visibleItems.map((item, idx) => {
           const isResolved = item.status === "resolved";
           const isPushed = item.status === "pushed";

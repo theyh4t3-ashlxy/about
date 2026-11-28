@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { themePresets, FoundationThemePreset } from "../data/themes";
+import { themePresets, legacyPresetIdMap, FoundationThemePreset } from "../data/themes";
 import { generateProceduralPalette } from "../utils/color";
 import { avatarPresets } from "../data/avatars";
 import { playTactileClick, SwitchSound } from "../utils/audio";
@@ -83,10 +83,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.presetId) return parsed.presetId;
+        if (parsed.presetId) {
+          const normalized = legacyPresetIdMap[parsed.presetId] || parsed.presetId;
+          if (themePresets.some((p) => p.id === normalized)) {
+            return normalized;
+          }
+        }
       }
     } catch {}
-    return "default";
+    return "blue";
   });
 
   const [customColor, setCustomColorState] = useState<string>(() => {
@@ -366,7 +371,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setIsCustom = (c: boolean) => setIsCustomState(c);
   const resetTheme = () => {
     setModeState("auto");
-    setPresetIdState("default");
+    setPresetIdState("blue");
     setIsCustomState(false);
     setCustomColorState("#00e5ff");
     playSound("pop");
