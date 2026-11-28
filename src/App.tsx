@@ -21,6 +21,7 @@ import { CustomColorDialog } from "./components/CustomColorDialog";
 import { AvatarDialog } from "./components/AvatarDialog";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { TelemetryProvider } from "./context/TelemetryContext";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { anomaliesData } from "./data/anomalies";
 
@@ -146,7 +147,9 @@ function MainDashboard() {
 export default function App() {
   return (
     <ThemeProvider>
-      <MainDashboard />
+      <TelemetryProvider>
+        <MainDashboard />
+      </TelemetryProvider>
     </ThemeProvider>
   );
 }
