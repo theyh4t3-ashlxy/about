@@ -11,11 +11,17 @@ import {
   Divider,
   Icon,
   SegmentedControl,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Toggle,
 } from "@rbx/foundation-ui";
-import { useTheme, ThemeMode } from "../context/ThemeContext";
-import { themePresets } from "../data/themes";
+import { SettingsTab, useTheme, ThemeMode } from "../context/ThemeContext";
+import { themeCategories, themePresets } from "../data/themes";
+import { getAccessibleForeground } from "../utils/color";
 import type { SwitchSound } from "../utils/audio";
+import { LabView } from "./LabView";
 
 export function SettingsDialog() {
   const {
@@ -23,10 +29,17 @@ export function SettingsDialog() {
     setMode,
     presetId,
     setPresetId,
+    activePreset,
+    isDarkActive,
     customColor,
     isCustom,
+    isHalloweenTheme,
+    showHalloweenBg,
+    setShowHalloweenBg,
     isSettingsOpen,
     setIsSettingsOpen,
+    settingsTab,
+    setSettingsTab,
     setIsCustomColorOpen,
     resetTheme,
     soundEnabled,
@@ -37,41 +50,87 @@ export function SettingsDialog() {
     setIsScanlinesEnabled,
     setIsShortcutsOpen,
     playSound,
+    pendingReboot,
+    isVolatilePreview,
+    triggerReboot,
   } = useTheme();
 
   const handleOpenColorGenerator = () => {
+    playSound("pop");
     setIsSettingsOpen(false);
     setIsCustomColorOpen(true);
   };
 
   const handleOpenShortcuts = () => {
+    playSound("pop");
     setIsSettingsOpen(false);
     setIsShortcutsOpen(true);
   };
 
   return (
     <Dialog
-      size="Medium"
+      size="Large"
       isModal={true}
       hasCloseAffordance={true}
       closeLabel="close settings"
       open={isSettingsOpen}
       onOpenChange={setIsSettingsOpen}
     >
-      <DialogContent className="max-width-[620px] bg-surface-100 clip shadow-transient-high">
-        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-medium font-builder lowercase max-height-[78vh] overflow-y-auto">
+      <DialogContent className="max-width-[760px] bg-surface-100 clip shadow-transient-high">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-medium font-sans lowercase max-height-[78vh] overflow-y-auto">
           <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <DialogTitle className="text-heading-small margin-none content-emphasis lowercase font-extended">
               settings & preferences
             </DialogTitle>
             <p className="text-body-small content-muted margin-none">
-              system appearance, tactile feedback, and terminal options.
+              system appearance, roblox+ palettes, tactile feedback, and customization lab.
             </p>
           </div>
 
+          <Tabs
+            value={settingsTab}
+            onValueChange={(value) => setSettingsTab(value as SettingsTab)}
+            size="Small"
+            variant="Contained"
+            fitBehavior="Fill"
+            className="width-full"
+          >
+            <TabsList className="margin-bottom-medium">
+              <TabsTrigger value="preferences">
+                <Icon name="icon-regular-gear" size="Small" />
+                <span>preferences</span>
+              </TabsTrigger>
+              <TabsTrigger value="lab">
+                <Icon name="icon-regular-paint-brush" size="Small" />
+                <span>lab</span>
+                {pendingReboot ? (
+                  <Badge
+                    label="pending"
+                    size="XSmall"
+                    variant="Warning"
+                    shape="Box"
+                    className="margin-left-xsmall font-mono"
+                  />
+                ) : isVolatilePreview ? (
+                  <Badge
+                    label="preview"
+                    size="XSmall"
+                    variant="Emphasis"
+                    shape="Box"
+                    className="margin-left-xsmall font-mono"
+                  />
+                ) : null}
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent
+              value="preferences"
+              className="tab-panel-enter outline-none focus:outline-none flex flex-col gap-medium"
+            >
+
           {/* Appearance Mode */}
           <div className="flex flex-col gap-small">
-            <span className="text-label-medium content-sub lowercase">appearance mode</span>
+            <span className="text-label-medium content-muted lowercase">appearance mode</span>
             <SegmentedControl
               size="Medium"
               fillStyle="Filled"
@@ -87,38 +146,59 @@ export function SettingsDialog() {
             />
           </div>
 
-          {/* Foundation Color Presets */}
-          <div className="flex flex-col gap-small">
-            <div className="flex items-center justify-between">
-              <span className="text-label-medium content-sub lowercase">
-                foundation color presets
+          {/* Categorized Color Presets */}
+          <div className="flex flex-col gap-medium">
+            <div className="flex items-center justify-between gap-small">
+              <span className="text-label-medium content-muted lowercase">
+                color presets
               </span>
-              {!isCustom && (
-                <Badge label={presetId} size="XSmall" variant="Standard" shape="Box" />
-              )}
+              <Badge
+                label={isCustom ? `custom (${customColor})` : activePreset.name}
+                size="XSmall"
+                variant={isCustom ? "Emphasis" : "Standard"}
+                shape="Box"
+                className="font-mono"
+              />
             </div>
-            <div className="flex flex-wrap gap-small">
-              {themePresets.map((preset) => {
-                const isSelected = !isCustom && presetId === preset.id;
-                return (
-                  <Chip
-                    key={preset.id}
-                    size="Medium"
-                    variant="Standard"
-                    text={preset.name}
-                    isChecked={isSelected}
-                    onCheckedChange={() => setPresetId(preset.id)}
-                    leadingIconNode={
-                      <span
-                        className="size-300 radius-circle shrink-0 stroke-standard stroke-default"
-                        style={{ backgroundColor: preset.accentColor }}
-                      />
-                    }
-                    className="lowercase"
-                  />
-                );
-              })}
-            </div>
+
+            {themeCategories.map((cat) => {
+              const items = themePresets.filter((p) => p.category === cat.id);
+              if (items.length === 0) return null;
+
+              return (
+                <div key={cat.id} className="flex flex-col gap-xsmall">
+                  <span className="text-caption-small font-mono content-muted lowercase">
+                    {cat.label}
+                  </span>
+                  <div className="flex flex-wrap gap-small">
+                    {items.map((preset) => {
+                      const isSelected = !isCustom && presetId === preset.id;
+                      const dotColor = isDarkActive
+                        ? preset.dark.swatch
+                        : preset.light.swatch;
+
+                      return (
+                        <Chip
+                          key={preset.id}
+                          size="Medium"
+                          variant="Standard"
+                          text={preset.name}
+                          isChecked={isSelected}
+                          onCheckedChange={() => setPresetId(preset.id)}
+                          leadingIconNode={
+                            <span
+                              className="size-300 radius-circle shrink-0 stroke-standard stroke-default"
+                              style={{ backgroundColor: dotColor }}
+                            />
+                          }
+                          className="lowercase"
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Custom Canvas Color */}
@@ -126,24 +206,21 @@ export function SettingsDialog() {
             <div className="flex items-center gap-medium min-width-0">
               <span
                 className="size-800 radius-circle shrink-0 flex items-center justify-center stroke-standard stroke-default"
-                style={{ backgroundColor: customColor }}
+                style={{
+                  backgroundColor: customColor,
+                  color: getAccessibleForeground(customColor),
+                }}
               >
-                {isCustom && (
-                  <Icon
-                    name="icon-regular-check"
-                    size="Small"
-                    className="content-inverse-emphasis"
-                  />
-                )}
+                {isCustom && <Icon name="icon-regular-check" size="Small" />}
               </span>
               <div className="flex flex-col min-width-0">
                 <span className="text-label-medium content-emphasis text-truncate-end">
                   procedural canvas color
                 </span>
-                <span className="text-caption-small content-sub text-truncate-end">
+                <span className="text-caption-small content-muted text-truncate-end">
                   {isCustom
                     ? `active: ${customColor}`
-                    : "generate full custom palette via hex code"}
+                    : "generate dark & light palette from any hex"}
                 </span>
               </div>
             </div>
@@ -167,7 +244,10 @@ export function SettingsDialog() {
               label="mechanical switch audio"
               hint="synthesized web audio key clicks on interaction"
               isChecked={soundEnabled}
-              onCheckedChange={setSoundEnabled}
+              onCheckedChange={(checked) => {
+                setSoundEnabled(checked);
+                if (checked) playSound(switchSound, true);
+              }}
               className="width-full justify-between"
             />
 
@@ -188,8 +268,28 @@ export function SettingsDialog() {
             )}
           </div>
 
-          {/* CRT Scanlines & Shortcuts */}
+          {/* Visual Overlays & Shortcuts */}
           <div className="bg-shift-100 padding-medium radius-medium flex flex-col gap-small lowercase">
+            <Toggle
+              size="Medium"
+              placement="End"
+              label="show halloween background"
+              hint={
+                isHalloweenTheme
+                  ? "overlays roblox halloween artwork behind translucent cards"
+                  : "requires the halloween preset under special"
+              }
+              isDisabled={!isHalloweenTheme}
+              isChecked={isHalloweenTheme && showHalloweenBg}
+              onCheckedChange={(checked) => {
+                if (!isHalloweenTheme) return;
+                setShowHalloweenBg(checked);
+              }}
+              className="width-full justify-between"
+            />
+
+            <Divider />
+
             <Toggle
               size="Medium"
               placement="End"
@@ -217,6 +317,15 @@ export function SettingsDialog() {
               </Button>
             </div>
           </div>
+            </TabsContent>
+
+            <TabsContent
+              value="lab"
+              className="tab-panel-enter outline-none focus:outline-none"
+            >
+              <LabView embedded />
+            </TabsContent>
+          </Tabs>
         </DialogBody>
 
         <Divider />
@@ -233,14 +342,26 @@ export function SettingsDialog() {
           >
             done
           </Button>
-          <Button
-            variant="Standard"
-            size="Medium"
-            onClick={resetTheme}
-            className="width-full lowercase"
-          >
-            reset default
-          </Button>
+          {settingsTab === "preferences" ? (
+            <Button
+              variant="Standard"
+              size="Medium"
+              onClick={resetTheme}
+              className="width-full lowercase"
+            >
+              reset default
+            </Button>
+          ) : pendingReboot ? (
+            <Button
+              variant="Standard"
+              size="Medium"
+              icon="icon-regular-arrow-rotate-right"
+              onClick={triggerReboot}
+              className="width-full lowercase"
+            >
+              refresh now
+            </Button>
+          ) : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>

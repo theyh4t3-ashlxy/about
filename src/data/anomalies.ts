@@ -6,8 +6,8 @@ export const anomaliesData: AnomalyItem[] = [
     title: "recursive binding loop in wallpaper browser",
     description: "fixed recursive geometry binding updates causing runaway cpu usage during wallpaper load.",
     status: "resolved",
-    tag: "237bbd9",
-    affectedComponent: "quickshell/wallpaper_browser.qml",
+    tag: "quickshell",
+    affectedComponent: "wallpaper browser qml",
     postmortem: "dynamic aspect ratio calculations were causing bindings to continually trigger on parent geometry changes. solved by decoupling image dimension updates from the container layout with an explicit state lock.",
   },
   {
@@ -15,8 +15,8 @@ export const anomaliesData: AnomalyItem[] = [
     title: "multi-monitor bar instance collision",
     description: "prevented duplicate bar studio instances from conflicting over layer-shell ownership on multi-head setups.",
     status: "resolved",
-    tag: "c7cba32",
-    affectedComponent: "hyprland/socket_watcher",
+    tag: "hyprland",
+    affectedComponent: "compositor socket watcher",
     postmortem: "connecting an external display caused two bar processes to race for exclusive wayland layer-shell namespaces and drop dbus connections. resolved by scoping socket listeners per output name.",
   },
   {
@@ -25,7 +25,7 @@ export const anomaliesData: AnomalyItem[] = [
     description: "fixed popup launcher mapping at coordinate 0,0 before compositor finishes monitor configuration.",
     status: "resolved",
     tag: "resolved",
-    affectedComponent: "quickshell/app_launcher.qml",
+    affectedComponent: "app launcher qml",
     postmortem: "popup window rendered before the wayland compositor reported display dimensions, leaving an invisible click interceptor. resolved by anchoring layout to the completed surface event.",
   },
   {
@@ -34,7 +34,7 @@ export const anomaliesData: AnomalyItem[] = [
     description: "fixed background canvas rendering with broken rounded corners and black border gaps.",
     status: "resolved",
     tag: "resolved",
-    affectedComponent: "quickshell/layer-shell",
+    affectedComponent: "quickshell layer-shell",
     postmortem: "wallpaper canvas was inheriting parent surface corner radius and margin constraints instead of pinning full-bleed across monitor outputs. resolved by setting explicit fullscreen geometry anchoring.",
     previewMedia: {
       type: "image",
@@ -45,11 +45,11 @@ export const anomaliesData: AnomalyItem[] = [
   {
     id: "bd-prochot-clamp",
     title: "alder lake 400 mhz bd prochot thermal clamp",
-    description: "prevented stock lenovo ec firmware from throttling all 12 cores down to 400 mhz under moderate load.",
+    description: "prevented stock firmware from throttling all 12 cores down to 400 mhz under moderate load.",
     status: "resolved",
     tag: "delirium",
-    affectedComponent: "pkgs/fan-control/daemon.py",
-    postmortem: "lenovo dytc firmware prioritized silent office acoustics over sustained boost clocks and tripped false bd prochot latches. resolved by taking fan register control via /proc/acpi/ibm/fan whenever clocks dip below 500 mhz.",
+    affectedComponent: "thermal fan daemon",
+    postmortem: "default laptop firmware prioritized silent office acoustics over sustained boost clocks and tripped false thermal latches. resolved by taking manual fan curve control whenever clocks dip unexpectedly under load.",
   },
   {
     id: "hybrid-suspend",
@@ -58,6 +58,6 @@ export const anomaliesData: AnomalyItem[] = [
     status: "open",
     tag: "open",
     affectedComponent: "nouveau / udev",
-    postmortem: "runtime power management intermittently fails to transition the tu117m chip into d3cold state during system sleep, causing elevated battery drain. tracking udev rule fix.",
+    postmortem: "runtime power management intermittently fails to transition the discrete gpu into d3cold state during system sleep, causing elevated battery drain. tracking udev rule fix.",
   },
 ];

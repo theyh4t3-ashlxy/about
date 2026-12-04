@@ -18,10 +18,19 @@ import {
 import { useTheme } from "../context/ThemeContext";
 import { BATTERY_THRESHOLD, useTelemetry } from "../context/TelemetryContext";
 
+function formatClock() {
+  return new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 export function Header() {
-  const [time, setTime] = useState("");
+  const [time, setTime] = useState(() => formatClock());
   const {
     setIsSettingsOpen,
+    openSettings,
     avatarSrc,
     avatarInitials,
     setIsAvatarDialogOpen,
@@ -29,11 +38,11 @@ export function Header() {
     soundEnabled,
     setSoundEnabled,
     playSound,
+    pendingReboot,
   } = useTheme();
 
   const {
     batteryLevel,
-    batteryWh,
     isPluggedIn,
     isThresholdReached,
     powerStatusLabel,
@@ -46,12 +55,7 @@ export function Header() {
   } = useTelemetry();
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime(
-        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })
-      );
-    };
+    const updateTime = () => setTime(formatClock());
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
@@ -87,12 +91,28 @@ export function Header() {
           <span className="font-extended text-title-medium content-emphasis text-truncate-end">
             ashley
           </span>
+          {pendingReboot && (
+            <button
+              type="button"
+              onClick={() => openSettings("lab")}
+              aria-label="open lab in settings for pending reboot"
+              className="hidden sm:flex shrink-0 cursor-pointer bg-none stroke-none padding-none outline-none focus-visible:outline-focus radius-small"
+            >
+              <Badge
+                label="reboot pending"
+                size="XSmall"
+                variant="Warning"
+                shape="Box"
+                className="font-mono"
+              />
+            </button>
+          )}
         </div>
 
         {/* Telemetry + Charger Popover + Shortcuts + Settings */}
         <div className="flex items-center gap-xsmall shrink-0">
           <StatusBadge
-            label={`online · ${time || "21:00"}`}
+            label={`online · ${time}`}
             variant="Success"
             size="Small"
             shape="Box"
@@ -119,7 +139,7 @@ export function Header() {
               align="end"
               sideOffset={8}
               ariaLabel="battery and charger control"
-              className="bg-surface-100 stroke-standard stroke-default radius-large padding-medium shadow-transient-high width-[304px] lowercase"
+              className="bg-surface-100 stroke-standard stroke-default radius-large padding-medium shadow-transient-high width-[304px] max-width-[calc(100vw-24px)] lowercase"
             >
               <div className="flex flex-col gap-small">
                 <div className="flex items-center justify-between gap-small">
@@ -152,7 +172,7 @@ export function Header() {
                   <div className="flex items-center justify-between font-mono text-caption-small">
                     <span className="content-emphasis font-bold">{batteryLevel}%</span>
                     <span className="content-muted">
-                      {batteryWh} / 43.65 wh · {BATTERY_THRESHOLD}% cap
+                      simulated · {BATTERY_THRESHOLD}% cap
                     </span>
                   </div>
                   <ProgressBar
@@ -236,7 +256,7 @@ export function Header() {
                   onClick={() => {
                     const next = !soundEnabled;
                     setSoundEnabled(next);
-                    playSound("clicky");
+                    playSound("clicky", next);
                   }}
                 />
               </TooltipTrigger>

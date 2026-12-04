@@ -6,6 +6,8 @@ export function useKeyboardShortcuts() {
     setActiveTab,
     setIsSettingsOpen,
     isSettingsOpen,
+    settingsTab,
+    openSettings,
     setIsAvatarDialogOpen,
     isAvatarDialogOpen,
     setIsCustomColorOpen,
@@ -19,44 +21,75 @@ export function useKeyboardShortcuts() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is typing in an input, textarea, or contentEditable
+      if (e.isComposing) return;
+
+      // Ignore if typing in an input, textarea, select, or contentEditable
       const target = e.target as HTMLElement | null;
       if (
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
           target.isContentEditable)
       ) {
         return;
       }
 
-      // Ignore if command / ctrl / alt modifiers are active
       if (e.metaKey || e.ctrlKey || e.altKey) {
+        return;
+      }
+
+      // Skip global navigation keys if a non-global modal (like project details) is open
+      const hasAnyDomDialog = Boolean(
+        document.querySelector('.foundation-web-dialog-content[data-state="open"]')
+      );
+      const hasGlobalDialog =
+        isSettingsOpen || isAvatarDialogOpen || isCustomColorOpen || isShortcutsOpen;
+
+      if (hasAnyDomDialog && !hasGlobalDialog) {
         return;
       }
 
       switch (e.key) {
         case "1":
+          if (hasGlobalDialog) return;
           e.preventDefault();
           setActiveTab("telemetry");
           break;
         case "2":
+          if (hasGlobalDialog) return;
           e.preventDefault();
           setActiveTab("projects");
           break;
         case "3":
+          if (hasGlobalDialog) return;
           e.preventDefault();
           setActiveTab("media");
           break;
         case "4":
+          if (hasGlobalDialog) return;
           e.preventDefault();
           setActiveTab("bugs");
+          break;
+        case "l":
+        case "L":
+          e.preventDefault();
+          playSound("thock");
+          if (isSettingsOpen && settingsTab === "lab") {
+            setIsSettingsOpen(false);
+          } else {
+            openSettings("lab");
+          }
           break;
         case "s":
         case "S":
           e.preventDefault();
           playSound("thock");
-          setIsSettingsOpen(!isSettingsOpen);
+          if (isSettingsOpen) {
+            setIsSettingsOpen(false);
+          } else {
+            openSettings("preferences");
+          }
           break;
         case "a":
         case "A":
@@ -76,10 +109,13 @@ export function useKeyboardShortcuts() {
           setIsShortcutsOpen(!isShortcutsOpen);
           break;
         case "m":
-        case "M":
+        case "M": {
           e.preventDefault();
-          setSoundEnabled(!soundEnabled);
+          const next = !soundEnabled;
+          setSoundEnabled(next);
+          playSound("clicky", next);
           break;
+        }
       }
     };
 
@@ -89,6 +125,8 @@ export function useKeyboardShortcuts() {
     setActiveTab,
     setIsSettingsOpen,
     isSettingsOpen,
+    settingsTab,
+    openSettings,
     setIsAvatarDialogOpen,
     isAvatarDialogOpen,
     setIsCustomColorOpen,

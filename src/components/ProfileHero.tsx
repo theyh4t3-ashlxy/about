@@ -45,7 +45,7 @@ export function ProfileHero() {
           </Tooltip>
 
           <div className="flex flex-col gap-xxsmall min-width-0">
-            <div className="flex flex-wrap items-center gap-small">
+            <div className="flex flex-wrap items-center gap-small min-width-0">
               <h1 className="text-heading-large font-extended content-emphasis tracking-tight text-truncate-end lowercase">
                 {profileData.handle}
               </h1>
@@ -57,7 +57,7 @@ export function ProfileHero() {
                       playSound("pop");
                       setIsAvatarDialogOpen(true);
                     }}
-                    className="padding-none stroke-none bg-none outline-none focus-visible:outline-focus radius-small cursor-pointer flex items-center"
+                    className="padding-none stroke-none bg-none outline-none focus-visible:outline-focus radius-small cursor-pointer flex items-center max-width-full min-width-0"
                     aria-label="change status mood"
                   >
                     <StatusBadge
@@ -65,6 +65,7 @@ export function ProfileHero() {
                       size="Small"
                       variant="Success"
                       shape="Box"
+                      className="max-width-full font-mono"
                     />
                   </button>
                 </TooltipTrigger>
@@ -72,10 +73,10 @@ export function ProfileHero() {
             </div>
 
             <div className="flex flex-wrap items-center gap-xsmall text-body-medium content-muted padding-top-xxsmall">
-              <span className="font-mono content-emphasis font-bold">@theyh4t3-ashlxy</span>
-              <span className="content-sub">•</span>
+              <span className="font-mono content-emphasis font-bold">@{profileData.handle}</span>
+              <span className="content-muted">·</span>
               <span className="font-mono content-default">{profileData.deviceTag}</span>
-              <span className="content-sub">•</span>
+              <span className="content-muted">·</span>
               <span className="font-mono content-system-emphasis font-semibold">
                 {profileData.osTag}
               </span>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import {
   Accordion,
   AccordionItem,
@@ -18,10 +18,11 @@ import type { HardwareSpec } from "../types";
 import { useTheme } from "../context/ThemeContext";
 import {
   BATTERY_THRESHOLD,
-  TOTAL_RAM_GIB,
-  TOTAL_ZRAM_GIB,
+  TOTAL_RAM_GB,
+  TOTAL_ZRAM_GB,
   useTelemetry,
 } from "../context/TelemetryContext";
+import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 
 function TelemetrySection({
   heading,
@@ -34,20 +35,18 @@ function TelemetrySection({
   specs: HardwareSpec[];
   badgeVariant: "Standard" | "Emphasis";
 }) {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const { copiedId, failedId, copy } = useCopyToClipboard();
   const { playSound } = useTheme();
 
   const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
     playSound("pop");
-    setCopiedKey(id);
-    setTimeout(() => setCopiedKey(null), 1500);
+    void copy(text, id);
   };
 
   return (
     <div>
       <div className="margin-bottom-medium">
-        <h2 className="text-title-medium content-emphasis font-bold lowercase">
+        <h2 className="text-heading-small font-extended content-emphasis lowercase">
           {heading}
         </h2>
         <p className="text-body-medium content-muted lowercase">{subheading}</p>
@@ -77,6 +76,7 @@ function TelemetrySection({
                           label={spec.badge}
                           size="XSmall"
                           variant={badgeVariant}
+                          className="font-mono"
                         />
                       )}
                     </div>
@@ -90,14 +90,18 @@ function TelemetrySection({
                   variant="Standard"
                   size="Small"
                   icon={
-                    copiedKey === spec.title
+                    copiedId === spec.title
                       ? "icon-regular-check"
                       : "icon-regular-two-stacked-squares"
                   }
                   onClick={() => handleCopy(spec.subtitle, spec.title)}
                   className="shrink-0 lowercase"
                 >
-                  {copiedKey === spec.title ? "copied" : "copy"}
+                  {copiedId === spec.title
+                    ? "copied"
+                    : failedId === spec.title
+                    ? "failed"
+                    : "copy"}
                 </Button>
               </div>
 
@@ -161,61 +165,58 @@ export function TelemetryView() {
   const { playSound } = useTheme();
   const {
     batteryLevel,
-    batteryWh,
-    batteryHealthPct,
     isPluggedIn,
     isThresholdReached,
     powerStatusLabel,
     cpuTemp,
     fanRpm,
     cpuFreqMhz,
-    ramUsedGib,
+    ramUsedGb,
     ramUsedPct,
-    zramUsedGib,
+    zramUsedGb,
     togglePluggedIn,
     rerollTelemetry,
   } = useTelemetry();
 
   const liveSiliconSpecs = useMemo<HardwareSpec[]>(() => {
     return siliconSpecs.map((spec) => {
-      if (spec.title === "12th gen intel core i7-1260p") {
+      if (spec.title === "intel core i7 (alder lake)") {
         return {
           ...spec,
-          subtitle: `12-core (4p + 8e, 16 threads) · ${cpuFreqMhz} mhz live · 4.70 ghz peak`,
-          details: [
-            { label: "architecture", value: "alder lake rev 3 (21bws23200)" },
-            { label: "live clock", value: `${cpuFreqMhz} mhz (400 floor / 4700 boost)` },
-            { label: "cache hierarchy", value: "l1: 1.1 mib · l2: 9 mib · l3: 18 mib" },
-            { label: "thermal daemon", value: "pkgs/fan-control (/proc/acpi/ibm/fan)" },
-          ],
+          subtitle: `12-core hybrid · ${cpuFreqMhz} mhz live · 4.70 ghz peak`,
+          details: (spec.details || []).map((row) =>
+            row.label === "clock range"
+              ? { label: "live clock", value: `${cpuFreqMhz} mhz (400 / 4700 bounds)` }
+              : row
+          ),
         };
       }
 
       if (spec.title === "storage, power & thermals") {
         return {
           ...spec,
-          subtitle: `nvme 476.9g · ${ramUsedGib.toFixed(1)} / ${TOTAL_RAM_GIB} gib ram · ${batteryLevel}% (${powerStatusLabel}) · ${cpuTemp.toFixed(1)}°c`,
+          subtitle: `nvme ssd · ${ramUsedGb.toFixed(1)} / ${TOTAL_RAM_GB} gb ram · ${batteryLevel}% (${powerStatusLabel}) · ${cpuTemp.toFixed(1)}°c`,
           details: [
-            { label: "storage", value: "samsung mzvl4512hblu 476.9 gib nvme (btrfs)" },
+            { label: "storage", value: "nvme ssd (btrfs)" },
             {
-              label: "memory & swap",
-              value: `${ramUsedGib.toFixed(1)} / ${TOTAL_RAM_GIB} gib ram · ${zramUsedGib.toFixed(1)} / ${TOTAL_ZRAM_GIB} gib zram · 24 gib swap`,
+              label: "memory",
+              value: `${ramUsedGb.toFixed(1)} / ${TOTAL_RAM_GB} gb ram · ${zramUsedGb.toFixed(1)} / ${TOTAL_ZRAM_GB} gb zram`,
             },
             {
               label: "battery",
-              value: `${batteryLevel}% (${batteryWh} / 43.65 wh) · ${powerStatusLabel} · ${BATTERY_THRESHOLD}% cap`,
+              value: `${batteryLevel}% · ${powerStatusLabel} · ${BATTERY_THRESHOLD}% cap`,
             },
             {
               label: "cooling",
-              value: `cpu ${cpuTemp.toFixed(1)}°c · fan at ${fanRpm} rpm`,
+              value: `cpu ${cpuTemp.toFixed(1)}°c · fan ${fanRpm} rpm`,
             },
           ],
           meters: [
             {
               label: "ram active",
               value: ramUsedPct,
-              minLabel: `${ramUsedGib.toFixed(1)} gib`,
-              maxLabel: `${TOTAL_RAM_GIB} gib`,
+              minLabel: `${ramUsedGb.toFixed(1)} gb`,
+              maxLabel: `${TOTAL_RAM_GB} gb`,
             },
             {
               label: "battery charge",
@@ -224,10 +225,10 @@ export function TelemetryView() {
               maxLabel: `${BATTERY_THRESHOLD}% cap`,
             },
             {
-              label: "battery health",
-              value: batteryHealthPct,
-              minLabel: "43.65 wh",
-              maxLabel: "52.5 wh",
+              label: "thermal fan",
+              value: Math.min(100, Math.round(((fanRpm - 1800) / 2400) * 100)),
+              minLabel: `${fanRpm} rpm`,
+              maxLabel: `${cpuTemp.toFixed(1)}°c`,
             },
           ],
         };
@@ -237,15 +238,13 @@ export function TelemetryView() {
     });
   }, [
     batteryLevel,
-    batteryWh,
-    batteryHealthPct,
     powerStatusLabel,
     cpuTemp,
     fanRpm,
     cpuFreqMhz,
-    ramUsedGib,
+    ramUsedGb,
     ramUsedPct,
-    zramUsedGib,
+    zramUsedGb,
   ]);
 
   return (
@@ -258,6 +257,7 @@ export function TelemetryView() {
               variant={!isPluggedIn ? "Warning" : isThresholdReached ? "Emphasis" : "Success"}
               size="Small"
               shape="Box"
+              className="font-mono"
             />
             <span className="content-muted">
               {batteryLevel}% · {cpuTemp.toFixed(1)}°c · {fanRpm} rpm · {cpuFreqMhz} mhz
@@ -301,7 +301,7 @@ export function TelemetryView() {
       />
       <TelemetrySection
         heading="processor & silicon"
-        subheading="live randomized alder lake telemetry, hybrid gpus, and 80% battery threshold"
+        subheading="live simulated alder lake sensors, hybrid gpus, and 80% battery threshold"
         specs={liveSiliconSpecs}
         badgeVariant="Emphasis"
       />

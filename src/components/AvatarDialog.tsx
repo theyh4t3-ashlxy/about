@@ -18,6 +18,8 @@ import {
 import { useTheme, moodPresets } from "../context/ThemeContext";
 import { avatarPresets } from "../data/avatars";
 
+const MAX_MOOD_LEN = 40;
+
 export function AvatarDialog() {
   const {
     avatarId,
@@ -30,14 +32,23 @@ export function AvatarDialog() {
   } = useTheme();
 
   const [customMoodInput, setCustomMoodInput] = useState("");
+  const [moodError, setMoodError] = useState<string | undefined>(undefined);
 
   const handleCustomMoodSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (customMoodInput.trim()) {
-      setStatusMood(customMoodInput.trim().toLowerCase());
-      playSound("pop");
-      setCustomMoodInput("");
+    const cleaned = customMoodInput.trim().toLowerCase();
+    if (!cleaned) {
+      setMoodError("type a status first");
+      return;
     }
+    if (cleaned.length > MAX_MOOD_LEN) {
+      setMoodError(`keep it under ${MAX_MOOD_LEN} characters`);
+      return;
+    }
+    setMoodError(undefined);
+    setStatusMood(cleaned);
+    playSound("pop");
+    setCustomMoodInput("");
   };
 
   return (
@@ -50,7 +61,7 @@ export function AvatarDialog() {
       onOpenChange={setIsAvatarDialogOpen}
     >
       <DialogContent className="max-width-[620px] bg-surface-100 clip shadow-transient-high">
-        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-sans lowercase max-height-[75vh] overflow-y-auto">
           <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <DialogTitle className="text-heading-small margin-none content-emphasis lowercase font-extended">
               persona & status mood
@@ -62,7 +73,7 @@ export function AvatarDialog() {
 
           {/* Preset Avatars via Foundation List & ListItem */}
           <div className="flex flex-col gap-small">
-            <span className="text-label-medium content-sub lowercase">
+            <span className="text-label-medium content-muted lowercase">
               which ashley do you want?
             </span>
             <List className="bg-surface-0 stroke-standard stroke-default radius-medium clip">
@@ -95,11 +106,17 @@ export function AvatarDialog() {
 
           {/* Status Mood Switcher */}
           <div className="flex flex-col gap-small">
-            <div className="flex items-center justify-between">
-              <span className="text-label-medium content-sub lowercase">
+            <div className="flex items-center justify-between gap-small">
+              <span className="text-label-medium content-muted lowercase">
                 active status line
               </span>
-              <StatusBadge label={statusMood} size="Small" variant="Success" shape="Box" />
+              <StatusBadge
+                label={statusMood}
+                size="Small"
+                variant="Success"
+                shape="Box"
+                className="font-mono max-width-[240px]"
+              />
             </div>
 
             <div className="flex flex-wrap gap-xsmall">
@@ -113,6 +130,7 @@ export function AvatarDialog() {
                     text={mood}
                     isChecked={isSelected}
                     onCheckedChange={() => {
+                      setMoodError(undefined);
                       setStatusMood(mood);
                       playSound("pop");
                     }}
@@ -126,7 +144,13 @@ export function AvatarDialog() {
               <TextInput
                 size="Small"
                 value={customMoodInput}
-                onChange={(e) => setCustomMoodInput(e.target.value)}
+                maxLength={MAX_MOOD_LEN + 10}
+                onChange={(e) => {
+                  setCustomMoodInput(e.target.value);
+                  if (moodError) setMoodError(undefined);
+                }}
+                hasError={!!moodError}
+                error={moodError}
                 placeholder="type custom status..."
                 aria-label="custom status mood"
                 className="grow-1"

@@ -19,6 +19,7 @@ const shortcutList = [
   { key: "3", description: "desktop captures & media" },
   { key: "4", description: "known issues & bug tracker" },
   { key: "s", description: "appearance & sound settings" },
+  { key: "l", description: "customization lab & boot staging" },
   { key: "a", description: "persona & mood switcher" },
   { key: "c", description: "canvas color generator" },
   { key: "m", description: "toggle mechanical switch audio" },
@@ -38,7 +39,7 @@ export function ShortcutsDialog() {
       onOpenChange={setIsShortcutsOpen}
     >
       <DialogContent className="max-width-[576px] bg-surface-100 clip shadow-transient-high">
-        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-builder lowercase max-height-[75vh] overflow-y-auto">
+        <DialogBody className="padding-xlarge text-body-medium flex flex-col gap-large font-sans lowercase max-height-[75vh] overflow-y-auto">
           <div className="flex flex-col gap-xxsmall padding-right-[42px]">
             <div className="flex items-center gap-small">
               <Icon name="icon-regular-keyboard" size="Medium" className="content-emphasis" />
@@ -47,7 +48,7 @@ export function ShortcutsDialog() {
               </DialogTitle>
             </div>
             <p className="text-body-small content-muted margin-none">
-              instant keyboard navigation for power users.
+              instant keyboard navigation across tabs and modals.
             </p>
           </div>
 
