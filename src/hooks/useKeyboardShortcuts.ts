@@ -71,6 +71,11 @@ export function useKeyboardShortcuts() {
           e.preventDefault();
           setActiveTab("bugs");
           break;
+        case "5":
+          if (hasGlobalDialog) return;
+          e.preventDefault();
+          setActiveTab("obscure");
+          break;
         case "l":
         case "L":
           e.preventDefault();

@@ -19,7 +19,7 @@ import { isValidSwitchSound, playTactileClick, SwitchSound } from "../utils/audi
 import { safeGetItem, safeReadJson, safeRemoveItem, safeSetItem } from "../utils/storage";
 
 export type ThemeMode = "auto" | "light" | "dark";
-export type TabId = "telemetry" | "projects" | "media" | "bugs";
+export type TabId = "telemetry" | "projects" | "media" | "bugs" | "obscure";
 export type SettingsTab = "preferences" | "lab";
 export type InterfaceFont = "sans" | "extended" | "mono";
 
@@ -80,7 +80,8 @@ export function isValidTab(val: unknown): val is TabId {
     val === "telemetry" ||
     val === "projects" ||
     val === "media" ||
-    val === "bugs"
+    val === "bugs" ||
+    val === "obscure"
   );
 }
 

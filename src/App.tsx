@@ -16,6 +16,7 @@ import { ProfileHero } from "./components/ProfileHero";
 import { TelemetryView } from "./components/TelemetryView";
 import { ProjectsView } from "./components/ProjectsView";
 import { AnomaliesView } from "./components/AnomaliesView";
+import { IssuesView } from "./components/IssuesView";
 import { MediaView } from "./components/MediaView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { CustomColorDialog } from "./components/CustomColorDialog";
@@ -24,6 +25,7 @@ import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { TabId, ThemeProvider, useTheme } from "./context/ThemeContext";
 import { TelemetryProvider } from "./context/TelemetryContext";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { useGitHubIssues } from "./hooks/useGitHubIssues";
 import { anomaliesData } from "./data/anomalies";
 
 function MainDashboard() {
@@ -45,7 +47,15 @@ function MainDashboard() {
 
   useKeyboardShortcuts();
 
-  const openIssuesCount = anomaliesData.filter((item) => item.status === "open").length;
+  const {
+    issues: githubIssues,
+    isLoading: isGithubLoading,
+    error: githubError,
+    emptyFallback,
+    refetch: refetchGithub,
+  } = useGitHubIssues();
+  const openGithubCount = githubIssues.length;
+  const obscureIssuesCount = anomaliesData.length;
 
   return (
     <div className="app-shell-canvas min-h-[100dvh] bg-surface-0 content-default flex flex-col font-sans selection:bg-system-emphasis/30 transition-colors duration-200 ease-standard-out relative">
@@ -111,11 +121,22 @@ function MainDashboard() {
               </TabsTrigger>
               <TabsTrigger value="bugs">
                 <Icon name="icon-regular-bug" size="Small" />
-                <span>known issues</span>
+                <span>issues</span>
                 <Badge
-                  label={`${openIssuesCount} open`}
+                  label={`${openGithubCount} open`}
                   size="XSmall"
-                  variant={openIssuesCount > 0 ? "Warning" : "Success"}
+                  variant={openGithubCount > 0 ? "Warning" : "Success"}
+                  shape="Box"
+                  className="margin-left-xsmall font-mono"
+                />
+              </TabsTrigger>
+              <TabsTrigger value="obscure">
+                <Icon name="icon-regular-circle-question" size="Small" />
+                <span>issues that are possibly known</span>
+                <Badge
+                  label={`${obscureIssuesCount}`}
+                  size="XSmall"
+                  variant="Warning"
                   shape="Box"
                   className="margin-left-xsmall font-mono"
                 />
@@ -135,6 +156,16 @@ function MainDashboard() {
             </TabsContent>
 
             <TabsContent value="bugs" className="tab-panel-enter outline-none focus:outline-none">
+              <IssuesView
+                issues={githubIssues}
+                isLoading={isGithubLoading}
+                error={githubError}
+                emptyFallback={emptyFallback}
+                onRefresh={refetchGithub}
+              />
+            </TabsContent>
+
+            <TabsContent value="obscure" className="tab-panel-enter outline-none focus:outline-none">
               <AnomaliesView />
             </TabsContent>
           </Tabs>

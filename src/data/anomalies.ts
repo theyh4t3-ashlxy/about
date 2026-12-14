@@ -2,62 +2,57 @@ import type { AnomalyItem } from "../types";
 
 export const anomaliesData: AnomalyItem[] = [
   {
-    id: "recursive-loop",
-    title: "recursive binding loop in wallpaper browser",
-    description: "fixed recursive geometry binding updates causing runaway cpu usage during wallpaper load.",
-    status: "resolved",
-    tag: "quickshell",
-    affectedComponent: "wallpaper browser qml",
-    postmortem: "dynamic aspect ratio calculations were causing bindings to continually trigger on parent geometry changes. solved by decoupling image dimension updates from the container layout with an explicit state lock.",
-  },
-  {
-    id: "bar-collision",
-    title: "multi-monitor bar instance collision",
-    description: "prevented duplicate bar studio instances from conflicting over layer-shell ownership on multi-head setups.",
-    status: "resolved",
-    tag: "hyprland",
-    affectedComponent: "compositor socket watcher",
-    postmortem: "connecting an external display caused two bar processes to race for exclusive wayland layer-shell namespaces and drop dbus connections. resolved by scoping socket listeners per output name.",
-  },
-  {
-    id: "ghost-pixels",
-    title: "app launcher initial position glitch",
-    description: "fixed popup launcher mapping at coordinate 0,0 before compositor finishes monitor configuration.",
-    status: "resolved",
-    tag: "resolved",
-    affectedComponent: "app launcher qml",
-    postmortem: "popup window rendered before the wayland compositor reported display dimensions, leaving an invisible click interceptor. resolved by anchoring layout to the completed surface event.",
-  },
-  {
-    id: "wallpaper-corners",
-    title: "quickshell wallpaper corner clipping",
-    description: "fixed background canvas rendering with broken rounded corners and black border gaps.",
-    status: "resolved",
-    tag: "resolved",
-    affectedComponent: "quickshell layer-shell",
-    postmortem: "wallpaper canvas was inheriting parent surface corner radius and margin constraints instead of pinning full-bleed across monitor outputs. resolved by setting explicit fullscreen geometry anchoring.",
-    previewMedia: {
-      type: "image",
-      src: "./media/broken-corners.png",
-      caption: "earlier desktop state before full-bleed layer-shell anchoring was fixed",
-    },
-  },
-  {
-    id: "bd-prochot-clamp",
-    title: "alder lake 400 mhz bd prochot thermal clamp",
-    description: "prevented stock firmware from throttling all 12 cores down to 400 mhz under moderate load.",
-    status: "resolved",
-    tag: "delirium",
-    affectedComponent: "thermal fan daemon",
-    postmortem: "default laptop firmware prioritized silent office acoustics over sustained boost clocks and tripped false thermal latches. resolved by taking manual fan curve control whenever clocks dip unexpectedly under load.",
-  },
-  {
     id: "hybrid-suspend",
     title: "discrete gpu power draw on suspend",
     description: "nouveau kernel driver occasionally keeps geforce mx550 awake during s3 suspend.",
     status: "open",
-    tag: "open",
-    affectedComponent: "nouveau / udev",
-    postmortem: "runtime power management intermittently fails to transition the discrete gpu into d3cold state during system sleep, causing elevated battery drain. tracking udev rule fix.",
+    tag: "nouveau",
+    affectedComponent: "nvidia / udev",
+    postmortem:
+      "runtime power management intermittently fails to transition the discrete gpu into d3cold state during system sleep, causing elevated battery drain. tracking udev rule fix.",
+  },
+  {
+    id: "dxtra-dim-roccat",
+    title: "samsung s24 ultra kernel ships 'dxtra_dim' and 2011 roccat mice",
+    description:
+      "/sys/class/mdnie/mdnie/extra_dim prints 'Current dxtra_dim : 0' right beside nine sysfs dirs for 2011 roccat gaming mice.",
+    status: "open",
+    tag: "kernel",
+    affectedComponent: "mdnie / sysfs",
+    postmortem:
+      "samsung's display driver has a literal typo in extra_dim and left legacy 2011 roccat pc gaming mouse kernel modules compiled into a 2024 snapdragon phone kernel.",
+  },
+  {
+    id: "thermal-zone56-sleep",
+    title: "thermal_zone56 caches for 3,600 seconds in sleep",
+    description:
+      "samsung's sec_battery polling_time table drops refresh to once an hour when the screen is off.",
+    status: "open",
+    tag: "sec_battery",
+    affectedComponent: "thermal_zone56",
+    postmortem:
+      "device tree battery,polling_time decodes to [10, 30, 30, 30, 3600] seconds. standard android thermal reads lie by up to 2°c during fast ambient warmups.",
+  },
+  {
+    id: "batt-temp-adc-stale",
+    title: "batt_temp_adc returns a frozen struct unless raw is read first",
+    description:
+      "reading batt_temp_adc alone returns a cached kernel integer without touching the spmi vadc hardware.",
+    status: "open",
+    tag: "vadc",
+    affectedComponent: "pmk8550:vadc@9000",
+    postmortem:
+      "you have to read batt_temp_raw first to force sec_bat_get_temperature_by_adc() to take a fresh 3-sample hardware reading and update batt_temp_adc in place.",
+  },
+  {
+    id: "cisd-fridge-snitch",
+    title: "cisd_data_json permanently logs cold temps in nvram",
+    description:
+      "samsung's fuel-gauge driver records all-time min battery temperature into non-volatile storage.",
+    status: "open",
+    tag: "nvram",
+    affectedComponent: "cisd_data_json",
+    postmortem:
+      "chilling the phone too aggressively writes BATT_THM_MIN permanently into /sys/class/power_supply/battery/cisd_data_json across reboots and factory resets.",
   },
 ];

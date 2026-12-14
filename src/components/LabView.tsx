@@ -5,9 +5,7 @@ import {
   Button,
   Card,
   Divider,
-  Dropdown,
   Icon,
-  MenuItem,
   OptionSelector,
   SegmentedControl,
   Slider,
@@ -30,7 +28,6 @@ import {
   isValidTab,
   sanitizeSnapshot,
   TabId,
-  ThemeMode,
   useTheme,
 } from "../context/ThemeContext";
 import { themePresets } from "../data/themes";
@@ -62,6 +59,7 @@ const STARTUP_TAB_ITEMS: { value: TabId; label: string }[] = [
   { value: "projects", label: "projects" },
   { value: "media", label: "captures" },
   { value: "bugs", label: "issues" },
+  { value: "obscure", label: "possibly known" },
 ];
 
 const FONT_ITEMS: { value: InterfaceFont; label: string }[] = [
@@ -190,8 +188,6 @@ export function LabView({ embedded = false }: { embedded?: boolean }) {
 
   const targetSnapshot: CustomizationSnapshot =
     applyMode === "boot" && pendingReboot ? pendingReboot : currentSnapshot;
-
-  const isHalloweenTarget = !targetSnapshot.isCustom && targetSnapshot.presetId === "halloween";
 
   const stagedDiffs = useMemo(
     () => (pendingReboot ? computeDiffLabels(currentSnapshot, pendingReboot) : []),
@@ -491,65 +487,7 @@ export function LabView({ embedded = false }: { embedded?: boolean }) {
               />
             </div>
 
-            <div className="flex flex-col gap-xsmall">
-              <span className="text-label-medium content-muted">appearance mode</span>
-              <SegmentedControl
-                size="Small"
-                fillStyle="Filled"
-                fillBehaviour="Fill"
-                value={targetSnapshot.mode}
-                onValueChange={(val) => applyPatch({ mode: val as ThemeMode })}
-                items={[
-                  { value: "auto", label: "auto" },
-                  { value: "light", label: "light" },
-                  { value: "dark", label: "dark" },
-                ]}
-                aria-label="lab appearance mode"
-              />
-            </div>
-
-            <Dropdown
-              label="color theme"
-              size="Small"
-              value={targetSnapshot.isCustom ? "__custom__" : targetSnapshot.presetId}
-              placeholder="select theme"
-              ariaLabel="lab color theme"
-              onValueChange={(val) => {
-                if (val === "__custom__") return;
-                applyPatch({ presetId: val, isCustom: false });
-              }}
-              className="width-full lowercase"
-            >
-              {targetSnapshot.isCustom && (
-                <MenuItem
-                  value="__custom__"
-                  title={`custom (${targetSnapshot.customColor})`}
-                />
-              )}
-              {themePresets.map((p) => (
-                <MenuItem key={p.id} value={p.id} title={p.name} />
-              ))}
-            </Dropdown>
-
             <Divider />
-
-            <Toggle
-              size="Small"
-              placement="End"
-              label="halloween background"
-              hint={
-                isHalloweenTarget
-                  ? "render roblox halloween artwork behind cards"
-                  : "requires the halloween theme"
-              }
-              isDisabled={!isHalloweenTarget}
-              isChecked={isHalloweenTarget && targetSnapshot.showHalloweenBg}
-              onCheckedChange={(checked) => {
-                if (!isHalloweenTarget) return;
-                applyPatch({ showHalloweenBg: checked });
-              }}
-              className="width-full justify-between"
-            />
 
             <Toggle
               size="Small"
