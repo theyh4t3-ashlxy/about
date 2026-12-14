@@ -5,7 +5,9 @@ import {
   Button,
   Card,
   Divider,
+  Dropdown,
   Icon,
+  MenuItem,
   OptionSelector,
   SegmentedControl,
   Slider,
@@ -83,9 +85,6 @@ function computeDiffLabels(
   if (a.startupTab !== b.startupTab) diffs.push(`boot tab: ${b.startupTab}`);
   if (a.showHalloweenBg !== b.showHalloweenBg) {
     diffs.push(`halloween bg: ${b.showHalloweenBg ? "on" : "off"}`);
-  }
-  if (a.isScanlinesEnabled !== b.isScanlinesEnabled) {
-    diffs.push(`scanlines: ${b.isScanlinesEnabled ? "on" : "off"}`);
   }
   if (a.reduceMotion !== b.reduceMotion) {
     diffs.push(`reduced motion: ${b.reduceMotion ? "on" : "off"}`);
@@ -509,28 +508,28 @@ export function LabView({ embedded = false }: { embedded?: boolean }) {
               />
             </div>
 
-            <div className="flex flex-col gap-xsmall">
-              <span className="text-label-medium content-muted">color theme</span>
-              <select
-                value={targetSnapshot.isCustom ? "__custom__" : targetSnapshot.presetId}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (val === "__custom__") return;
-                  applyPatch({ presetId: val, isCustom: false });
-                }}
-                aria-label="lab color theme"
-                className="width-full bg-surface-200 stroke-standard stroke-default radius-small padding-x-small padding-y-xsmall text-body-small content-emphasis font-sans lowercase outline-none focus-visible:outline-focus"
-              >
-                {targetSnapshot.isCustom && (
-                  <option value="__custom__">custom ({targetSnapshot.customColor})</option>
-                )}
-                {themePresets.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Dropdown
+              label="color theme"
+              size="Small"
+              value={targetSnapshot.isCustom ? "__custom__" : targetSnapshot.presetId}
+              placeholder="select theme"
+              ariaLabel="lab color theme"
+              onValueChange={(val) => {
+                if (val === "__custom__") return;
+                applyPatch({ presetId: val, isCustom: false });
+              }}
+              className="width-full lowercase"
+            >
+              {targetSnapshot.isCustom && (
+                <MenuItem
+                  value="__custom__"
+                  title={`custom (${targetSnapshot.customColor})`}
+                />
+              )}
+              {themePresets.map((p) => (
+                <MenuItem key={p.id} value={p.id} title={p.name} />
+              ))}
+            </Dropdown>
 
             <Divider />
 
@@ -549,16 +548,6 @@ export function LabView({ embedded = false }: { embedded?: boolean }) {
                 if (!isHalloweenTarget) return;
                 applyPatch({ showHalloweenBg: checked });
               }}
-              className="width-full justify-between"
-            />
-
-            <Toggle
-              size="Small"
-              placement="End"
-              label="crt scanlines"
-              hint="retro terminal scanline overlay"
-              isChecked={targetSnapshot.isScanlinesEnabled}
-              onCheckedChange={(checked) => applyPatch({ isScanlinesEnabled: checked })}
               className="width-full justify-between"
             />
 

@@ -46,8 +46,6 @@ export function SettingsDialog() {
     setSoundEnabled,
     switchSound,
     setSwitchSound,
-    isScanlinesEnabled,
-    setIsScanlinesEnabled,
     setIsShortcutsOpen,
     playSound,
     pendingReboot,
@@ -285,18 +283,6 @@ export function SettingsDialog() {
                 if (!isHalloweenTheme) return;
                 setShowHalloweenBg(checked);
               }}
-              className="width-full justify-between"
-            />
-
-            <Divider />
-
-            <Toggle
-              size="Medium"
-              placement="End"
-              label="crt scanline overlay"
-              hint="retro terminal phosphor scanlines effect"
-              isChecked={isScanlinesEnabled}
-              onCheckedChange={setIsScanlinesEnabled}
               className="width-full justify-between"
             />
 

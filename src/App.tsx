@@ -30,7 +30,6 @@ function MainDashboard() {
   const {
     activeTab,
     setActiveTab,
-    isScanlinesEnabled,
     showHalloweenBg,
     isSettingsOpen,
     settingsTab,
@@ -55,13 +54,6 @@ function MainDashboard() {
           aria-hidden="true"
           className="halloween-backdrop-layer"
           style={{ backgroundImage: 'url("./media/halloween-bg.webp")' }}
-        />
-      )}
-
-      {isScanlinesEnabled && (
-        <div
-          aria-hidden="true"
-          className="crt-scanlines fixed inset-[0] [z-index:9999] pointer-events-none"
         />
       )}
 

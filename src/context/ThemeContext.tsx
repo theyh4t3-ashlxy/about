@@ -29,7 +29,6 @@ export interface CustomizationSnapshot {
   customColor: string;
   isCustom: boolean;
   showHalloweenBg: boolean;
-  isScanlinesEnabled: boolean;
   startupTab: TabId;
   textScale: number;
   strokeWeight: 1 | 1.5;
@@ -51,7 +50,6 @@ export const moodPresets = [
 const STORAGE_KEY = "about-theme-config-v4";
 const AVATAR_STORAGE_KEY = "about-avatar-config-v1";
 const SOUND_STORAGE_KEY = "about-sound-config-v1";
-const SCANLINES_STORAGE_KEY = "about-scanlines-config-v1";
 const MOOD_STORAGE_KEY = "about-status-mood-v2";
 const LAB_STORAGE_KEY = "about-lab-config-v1";
 const PENDING_REBOOT_KEY = "about-pending-reboot-v1";
@@ -66,7 +64,6 @@ export const DEFAULT_SNAPSHOT: CustomizationSnapshot = {
   customColor: DEFAULT_CUSTOM_COLOR,
   isCustom: false,
   showHalloweenBg: false,
-  isScanlinesEnabled: false,
   startupTab: "telemetry",
   textScale: 1,
   strokeWeight: 1,
@@ -144,10 +141,6 @@ export function sanitizeSnapshot(
     customColor: normHex || fallback.customColor,
     isCustom,
     showHalloweenBg: allowHalloween ? requestedHalloween : false,
-    isScanlinesEnabled:
-      typeof raw.isScanlinesEnabled === "boolean"
-        ? raw.isScanlinesEnabled
-        : fallback.isScanlinesEnabled,
     startupTab: isValidTab(raw.startupTab) ? raw.startupTab : fallback.startupTab,
     textScale:
       raw.textScale !== undefined ? sanitizeTextScale(raw.textScale) : fallback.textScale,
@@ -187,12 +180,10 @@ interface BootMeta {
 function readPersistedSnapshot(): CustomizationSnapshot {
   const themeSaved = safeReadJson<StoredThemeBlob>(STORAGE_KEY);
   const labSaved = safeReadJson<StoredLabBlob>(LAB_STORAGE_KEY);
-  const scanSaved = safeReadJson<boolean>(SCANLINES_STORAGE_KEY);
 
   return sanitizeSnapshot({
     ...(themeSaved || {}),
     ...(labSaved || {}),
-    isScanlinesEnabled: typeof scanSaved === "boolean" ? scanSaved : undefined,
   });
 }
 
@@ -217,7 +208,6 @@ function writePersistedSnapshot(snap: CustomizationSnapshot): void {
       reduceMotion: snap.reduceMotion,
     })
   );
-  safeSetItem(SCANLINES_STORAGE_KEY, JSON.stringify(snap.isScanlinesEnabled));
 }
 
 interface BootInitResult {
@@ -301,8 +291,6 @@ interface ThemeContextType {
   switchSound: SwitchSound;
   setSwitchSound: (sound: SwitchSound) => void;
   playSound: (sound?: SwitchSound, enabledOverride?: boolean) => void;
-  isScanlinesEnabled: boolean;
-  setIsScanlinesEnabled: (enabled: boolean) => void;
   statusMood: string;
   setStatusMood: (mood: string) => void;
   isShortcutsOpen: boolean;
@@ -566,8 +554,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const onStorage = (e: StorageEvent) => {
       if (
         e.key === STORAGE_KEY ||
-        e.key === LAB_STORAGE_KEY ||
-        e.key === SCANLINES_STORAGE_KEY
+        e.key === LAB_STORAGE_KEY
       ) {
         if (!isVolatilePreview) {
           setConfig(readPersistedSnapshot());
@@ -806,14 +793,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     [config, updateConfig, playSound]
   );
 
-  const setIsScanlinesEnabled = useCallback(
-    (enabled: boolean) => {
-      updateConfig({ isScanlinesEnabled: enabled });
-      playSound("pop");
-    },
-    [updateConfig, playSound]
-  );
-
   const setStartupTab = useCallback(
     (tab: TabId) => {
       if (!isValidTab(tab)) return;
@@ -970,8 +949,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         switchSound,
         setSwitchSound,
         playSound,
-        isScanlinesEnabled: config.isScanlinesEnabled,
-        setIsScanlinesEnabled,
         statusMood,
         setStatusMood,
         isShortcutsOpen,

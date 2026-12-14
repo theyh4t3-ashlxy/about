@@ -64,5 +64,6 @@ export interface AnomalyItem {
   tag: string;
   postmortem?: string;
   affectedComponent?: string;
+  url?: string;
   previewMedia?: MediaAttachment;
 }

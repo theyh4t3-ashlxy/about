@@ -68,9 +68,12 @@ export function ProjectsView() {
     }
   }, [isDialogOpen]);
 
+  const [previewIndex, setPreviewIndex] = useState(0);
+
   const openProjectModal = (project: ProjectItem) => {
     playSound("pop");
     resetCopyState();
+    setPreviewIndex(0);
     setSelectedProject(project);
     setIsDialogOpen(true);
   };
@@ -298,8 +301,10 @@ export function ProjectsView() {
 
               <DialogBody className="padding-xlarge flex flex-col gap-medium max-height-[70vh] overflow-y-auto">
                 <div ref={dialogBodyRef} className="flex flex-col gap-medium">
-                {previewItems.map((media, idx) => {
-                  const errKey = `${selectedProject.id}-${media.src}-${idx}`;
+                {previewItems.length > 0 && (() => {
+                  const safeIndex = previewIndex % previewItems.length;
+                  const media = previewItems[safeIndex];
+                  const errKey = `${selectedProject.id}-${media.src}-${safeIndex}`;
                   const isFailed = failedMediaKeys[errKey];
 
                   return (
@@ -307,7 +312,7 @@ export function ProjectsView() {
                       key={errKey}
                       className="shrink-0 clip radius-medium stroke-standard stroke-default bg-surface-0 shadow-sm flex flex-col items-center"
                     >
-                      <div className="width-full bg-surface-200 padding-medium flex items-center justify-center min-height-[120px]">
+                      <div className="width-full bg-surface-200 padding-medium flex items-center justify-center min-height-[120px] relative">
                         {isFailed ? (
                           <div className="flex flex-col items-center gap-xsmall content-muted padding-y-medium">
                             <Icon name="icon-regular-photo-camera" size="Large" />
@@ -335,20 +340,51 @@ export function ProjectsView() {
                           />
                         )}
                       </div>
-                      <div className="width-full padding-x-medium padding-y-small bg-surface-100 stroke-t flex items-center justify-between text-caption-large font-mono content-muted">
-                        <span className="text-truncate-end margin-right-small">
+                      <div className="width-full padding-x-medium padding-y-small bg-surface-100 stroke-t flex items-center justify-between gap-small text-caption-large font-mono content-muted">
+                        <span className="text-truncate-end">
                           {media.caption}
                         </span>
-                        <Badge
-                          label={media.type === "video" ? "recording" : "preview"}
-                          size="Small"
-                          variant="Standard"
-                          className="font-mono"
-                        />
+                        <div className="flex items-center gap-xsmall shrink-0">
+                          {previewItems.length > 1 && (
+                            <div className="flex items-center gap-xxsmall">
+                              <IconButton
+                                icon="icon-regular-chevron-small-left"
+                                size="XSmall"
+                                variant="Standard"
+                                ariaLabel="previous media"
+                                onClick={() => {
+                                  playSound("pop");
+                                  setPreviewIndex(
+                                    (safeIndex - 1 + previewItems.length) % previewItems.length
+                                  );
+                                }}
+                              />
+                              <span className="text-caption-small content-muted">
+                                {safeIndex + 1}/{previewItems.length}
+                              </span>
+                              <IconButton
+                                icon="icon-regular-chevron-small-right"
+                                size="XSmall"
+                                variant="Standard"
+                                ariaLabel="next media"
+                                onClick={() => {
+                                  playSound("pop");
+                                  setPreviewIndex((safeIndex + 1) % previewItems.length);
+                                }}
+                              />
+                            </div>
+                          )}
+                          <Badge
+                            label={media.type === "video" ? "recording" : "preview"}
+                            size="Small"
+                            variant="Standard"
+                            className="font-mono"
+                          />
+                        </div>
                       </div>
                     </div>
                   );
-                })}
+                })()}
 
                 <div className="shrink-0 flex flex-col gap-xxsmall">
                   <DialogTitle className="text-heading-small margin-none content-emphasis font-extended lowercase">

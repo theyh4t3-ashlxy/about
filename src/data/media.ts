@@ -9,7 +9,7 @@ export const mediaData: MediaCaptureItem[] = [
     src: "./media/desktop.png",
     tag: "screenshot",
     resolution: "1080p · png",
-    description: "active desktop session output showing quickshell layer-shell bar and file manager on hyprland.",
+    description: "active desktop session output showing quickshell layer-shell bar and dark geometric wallpaper on hyprland.",
     timestamp: "nov 2026",
   },
   {
@@ -25,13 +25,13 @@ export const mediaData: MediaCaptureItem[] = [
   },
   {
     id: "anime-wallpaper",
-    title: "brain_shell anime artwork",
+    title: "anime artwork by Momo7x70",
     subtitle: "white-haired girl in oversized knit sweater in sunlight",
     type: "image",
     src: "./media/anime.png",
     tag: "wallpaper",
     resolution: "16:9 · png",
-    description: "original desktop artwork from brain_shell. white-haired girl with amber eyes in an oversized sweater under sunlight.",
-    timestamp: "nov 2026",
+    description: "artwork by Momo7x70 (9/29/2025). white-haired girl with amber eyes in an oversized sweater under sunlight.",
+    timestamp: "sep 2025",
   },
 ];
